@@ -11,7 +11,7 @@ if (!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_ANON_KE
   );
 }
 
-const DEFAULT_FETCH_TIMEOUT_MS = 12000;
+const DEFAULT_FETCH_TIMEOUT_MS = 30000;
 
 function jsonErrorResponse(status: number, message: string, code: string): Response {
   return new Response(JSON.stringify({ message, code, details: null, hint: null }), {

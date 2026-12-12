@@ -40,15 +40,17 @@ function readBody(req) {
   });
 }
 
-function setCors(res) {
+function setCors(res, req) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader(
     'Access-Control-Allow-Methods',
     'GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD',
   );
+  const requestedHeaders = req?.headers?.['access-control-request-headers'];
   res.setHeader(
     'Access-Control-Allow-Headers',
-    'Authorization, apikey, Content-Type, Prefer, x-client-info, Range, accept',
+    requestedHeaders ||
+      'Authorization, apikey, Content-Type, Prefer, x-client-info, Range, accept, Accept-Profile, Content-Profile, X-Supabase-Api-Version, Cache-Control, Pragma',
   );
   res.setHeader('Access-Control-Expose-Headers', 'Content-Range, Range');
 }
@@ -89,9 +91,7 @@ function buildSelectAndJoins(tableName, selectParam) {
   }
 
   if (hasTopLevel('preferences:customer_preferences')) {
-    joins.push(
-      'LEFT JOIN public.customer_preferences _pref ON t.id = _pref.customer_id',
-    );
+    joins.push('LEFT JOIN public.customer_preferences _pref ON t.id = _pref.customer_id');
     extraSelects.push('row_to_json(_pref.*) as preferences');
   }
 
@@ -111,9 +111,7 @@ function buildSelectAndJoins(tableName, selectParam) {
   }
 
   if (hasTopLevel('category:pvc_categories')) {
-    joins.push(
-      'LEFT JOIN public.pvc_categories _pvccat ON t.category_id = _pvccat.id',
-    );
+    joins.push('LEFT JOIN public.pvc_categories _pvccat ON t.category_id = _pvccat.id');
     extraSelects.push('row_to_json(_pvccat.*) as category');
   }
 
@@ -149,7 +147,7 @@ function buildSelectAndJoins(tableName, selectParam) {
 }
 
 export async function handleRequest(req, res) {
-  setCors(res);
+  setCors(res, req);
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -388,10 +386,7 @@ export async function handleRequest(req, res) {
 
       // --- GET ---
       if (req.method === 'GET') {
-        const { allSelects, allJoins } = buildSelectAndJoins(
-          rawTableName,
-          selectParam,
-        );
+        const { allSelects, allJoins } = buildSelectAndJoins(rawTableName, selectParam);
         const whereSql =
           whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
 
@@ -399,15 +394,10 @@ export async function handleRequest(req, res) {
           `SELECT ${allSelects} FROM public."${rawTableName}" t ${allJoins} ${whereSql} ${orderClause} ${limitClause}`.trim();
 
         const result = await client.query(sql, values);
-        const isSingle = req.headers['accept']?.includes(
-          'vnd.pgrst.object+json',
-        );
+        const isSingle = req.headers['accept']?.includes('vnd.pgrst.object+json');
 
         res.setHeader('Content-Type', 'application/json');
-        res.setHeader(
-          'Content-Range',
-          `0-${result.rows.length}/${result.rows.length}`,
-        );
+        res.setHeader('Content-Range', `0-${result.rows.length}/${result.rows.length}`);
 
         if (isSingle) {
           if (result.rows.length === 0) {
@@ -460,9 +450,7 @@ export async function handleRequest(req, res) {
 
         res.writeHead(201, { 'Content-Type': 'application/json' });
         res.end(
-          JSON.stringify(
-            Array.isArray(body) ? insertedRows : insertedRows[0] || {},
-          ),
+          JSON.stringify(Array.isArray(body) ? insertedRows : insertedRows[0] || {}),
         );
         return;
       }
@@ -581,5 +569,3 @@ if (executedScript === currentFilePath || executedScript.endsWith('server.mjs'))
     console.log(`======================================================\n`);
   });
 }
-
-
