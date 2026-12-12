@@ -1,5 +1,5 @@
 /**
- * LoginPage — Email/password sign-in screen.
+ * LoginPage — Private username/password sign-in screen.
  */
 
 import { useState, useRef, type FormEvent } from 'react';
@@ -11,24 +11,18 @@ import { LanguageSelector } from '@/components/layout/LanguageSelector';
 
 export function LoginPage() {
   const { t } = useTranslation();
-  const { signIn, signInAsDemoOwner } = useAuth();
+  const { signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [email, setEmail] = useState('owner@rushicrm.com');
-  const [password, setPassword] = useState('admin123');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submittingRef = useRef(false);
 
   const from =
     (location.state as { from?: { pathname?: string } })?.from?.pathname ?? '/';
-
-  const handleDemoSignIn = () => {
-    if (submittingRef.current) return;
-    signInAsDemoOwner();
-    navigate(from, { replace: true });
-  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -38,7 +32,7 @@ export function LoginPage() {
     setLoading(true);
 
     try {
-      const { error: signInError } = await signIn(email, password);
+      const { error: signInError } = await signIn(username, password);
       if (signInError) {
         setError(signInError);
       } else {
@@ -66,9 +60,7 @@ export function LoginPage() {
         <h2 className="mt-4 text-center text-2xl font-bold tracking-tight text-slate-900">
           {t('common.appName')}
         </h2>
-        <p className="mt-1 text-center text-sm text-slate-500">
-          {t('auth.signInWithEmail')}
-        </p>
+        <p className="mt-1 text-center text-sm text-slate-500">{t('auth.signIn')}</p>
       </div>
 
       <div className="mt-8 px-4 sm:mx-auto sm:w-full sm:max-w-md">
@@ -84,12 +76,12 @@ export function LoginPage() {
 
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
             <Input
-              type="email"
-              label={t('auth.email')}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              type="text"
+              label="Username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
               required
-              autoComplete="email"
+              autoComplete="username"
               disabled={loading}
             />
 
@@ -103,7 +95,7 @@ export function LoginPage() {
               disabled={loading}
             />
 
-            <div className="space-y-3 pt-2">
+            <div className="pt-2">
               <Button
                 type="submit"
                 variant="primary"
@@ -112,48 +104,8 @@ export function LoginPage() {
               >
                 {t('auth.signIn')}
               </Button>
-
-              <div className="relative my-4">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-slate-200" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-white px-2 text-slate-500">
-                    Local Testing & Demo
-                  </span>
-                </div>
-              </div>
-
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={handleDemoSignIn}
-                className="w-full border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100"
-              >
-                ⚡ One-Click Demo Login (Owner)
-              </Button>
             </div>
           </form>
-
-          <div className="mt-6 rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs text-slate-600">
-            <p className="mb-1 font-semibold text-slate-800">🔑 Demo Credentials:</p>
-            <p>
-              <strong>Email:</strong>{' '}
-              <code className="rounded border border-slate-200 bg-white px-1 py-0.5">
-                owner@rushicrm.com
-              </code>
-            </p>
-            <p className="mt-0.5">
-              <strong>Password:</strong>{' '}
-              <code className="rounded border border-slate-200 bg-white px-1 py-0.5">
-                admin123
-              </code>
-            </p>
-            <p className="mt-1 text-slate-500">
-              Gives owner access to both <em>Rushi Cattle Feed</em> and{' '}
-              <em>Rushi PVC Pipes</em>.
-            </p>
-          </div>
 
           <div className="mt-4 border-t border-slate-100 pt-4">
             <DownloadAppActions />

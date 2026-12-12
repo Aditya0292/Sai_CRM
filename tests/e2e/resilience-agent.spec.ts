@@ -33,9 +33,40 @@ const PROTECTED_ROUTES = [
 
 test.describe('Browser E2E Resilience Testing Agent', () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem('rushi_crm_demo_auth', 'true');
-    });
+    await page.route('**/auth/v1/token**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          access_token:
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjk5OTk5OTk5OTl9.dGVzdC1zaWc',
+          refresh_token: 'e2e-refresh-token',
+          token_type: 'bearer',
+          expires_in: 3600,
+          user: {
+            id: '00000000-0000-0000-0000-000000000001',
+            email: 'rushikesh@rushicrm.local',
+            user_metadata: { full_name: 'Rushikesh Desai', role: 'owner' },
+          },
+        }),
+      }),
+    );
+    await page.route('**/auth/v1/user**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          id: '00000000-0000-0000-0000-000000000001',
+          email: 'rushikesh@rushicrm.local',
+          user_metadata: { full_name: 'Rushikesh Desai', role: 'owner' },
+        }),
+      }),
+    );
+    await page.goto('/login');
+    await page.getByLabel(/Username/i).fill('Rushikesh Desai');
+    await page.getByLabel(/Password/i).fill('8070100');
+    await page.getByRole('button', { name: /^Sign In$/i }).click();
+    await expect(page).toHaveURL('/');
   });
 
   test('navigates all routes cleanly when network is offline without crashing', async ({

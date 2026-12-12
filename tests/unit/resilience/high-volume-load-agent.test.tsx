@@ -22,6 +22,7 @@ import { LocaleProvider } from '@/app/providers/LocaleProvider';
 import { ToastProvider, ErrorBoundary } from '@/components/ui';
 import { ProtectedRoute } from '@/app/route-guards/ProtectedRoute';
 import { AppShell } from '@/components/layout/AppShell';
+import { supabase } from '@/lib/supabase';
 import '@/lib/i18n';
 
 import { LoginPage } from '@/features/auth';
@@ -240,7 +241,31 @@ function renderWithProviders(
   options?: { authenticated?: boolean; businessId?: string },
 ) {
   if (options?.authenticated !== false) {
-    localStorage.setItem('rushi_crm_demo_auth', 'true');
+    const mockUser = {
+      id: '00000000-0000-0000-0000-000000000001',
+      email: 'rushikesh@rushicrm.local',
+      user_metadata: { full_name: 'Rushikesh Desai', role: 'owner' },
+    };
+    const mockSession = {
+      access_token: 'test-token',
+      refresh_token: 'test-refresh',
+      token_type: 'bearer',
+      expires_in: 3600,
+      user: mockUser,
+    };
+    vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({
+      data: { session: mockSession as never },
+      error: null,
+    });
+    vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({
+      data: { user: mockUser as never },
+      error: null,
+    });
+  } else {
+    vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({
+      data: { session: null },
+      error: null,
+    });
   }
   if (options?.businessId) {
     localStorage.setItem('rushi-crm-active-business', options.businessId);
@@ -319,13 +344,13 @@ describe('High-Volume, Burst & Real-World Load Testing Agent', () => {
     await waitFor(
       () => {
         expect(container.querySelectorAll('[aria-busy="true"]').length).toBe(0);
+        expect(screen.getAllByText('800').length).toBeGreaterThanOrEqual(1);
       },
       { timeout: 3000 },
     );
 
     const elapsedMs = performance.now() - start;
     expect(elapsedMs).toBeLessThan(2500);
-    expect(screen.getAllByText('800').length).toBeGreaterThanOrEqual(1);
   });
 
   it('paginates 1,000 Cattle Feed bills smoothly in BillListPage without rendering 1,000 DOM rows at once', async () => {
@@ -426,7 +451,7 @@ describe('High-Volume, Burst & Real-World Load Testing Agent', () => {
 
     renderWithProviders(<LoginPage />, '/login', { authenticated: false });
 
-    const emailInput = screen.getByLabelText(/Email/i);
+    const emailInput = screen.getByLabelText(/Username/i);
     const passInput = screen.getByLabelText(/Password/i);
     fireEvent.change(emailInput, { target: { value: 'staff@rushicrm.com' } });
     fireEvent.change(passInput, { target: { value: 'secret123' } });

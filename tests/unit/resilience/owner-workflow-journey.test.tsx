@@ -100,6 +100,40 @@ function createStatefulWorkflowFetch() {
     const headers = new Headers(init?.headers);
     const isSingle = (headers.get('accept') || '').includes('vnd.pgrst.object+json');
 
+    if (url.includes('/auth/v1/token')) {
+      const mockUser = {
+        id: '00000000-0000-0000-0000-000000000001',
+        email: 'rushikesh@rushicrm.local',
+        aud: 'authenticated',
+        role: 'authenticated',
+        user_metadata: { full_name: 'Rushikesh Desai', role: 'owner' },
+      };
+      return new Response(
+        JSON.stringify({
+          access_token:
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDEiLCJleHAiOjk5OTk5OTk5OTl9.dGVzdC1zaWc',
+          refresh_token: 'test-refresh-token',
+          token_type: 'bearer',
+          expires_in: 3600,
+          user: mockUser,
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+
+    if (url.includes('/auth/v1/user')) {
+      return new Response(
+        JSON.stringify({
+          id: '00000000-0000-0000-0000-000000000001',
+          email: 'rushikesh@rushicrm.local',
+          aud: 'authenticated',
+          role: 'authenticated',
+          user_metadata: { full_name: 'Rushikesh Desai', role: 'owner' },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+
     if (url.includes('/rest/v1/businesses')) {
       return new Response(
         JSON.stringify([
@@ -329,6 +363,12 @@ describe('Rushikesh / Rushi (Owner) End-to-End Daily Workflow', () => {
     render(<WorkflowApp />);
 
     // Step 1: Login as Rushikesh (Owner)
+    fireEvent.change(await screen.findByLabelText(/Username/i), {
+      target: { value: 'Rushikesh Desai' },
+    });
+    fireEvent.change(screen.getByLabelText(/Password/i), {
+      target: { value: '8070100' },
+    });
     const signInBtn = await screen.findByRole('button', { name: /^Sign In$/i });
     fireEvent.click(signInBtn);
 

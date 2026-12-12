@@ -22,7 +22,10 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
   const { activeBusiness } = useBusiness();
   const isPvc = activeBusiness?.kind === 'pvc';
 
-  const userName = user?.email?.split('@')[0] ?? 'User';
+  const userName =
+    (user?.user_metadata?.full_name as string | undefined) ||
+    user?.email?.split('@')[0] ||
+    'User';
 
   return (
     <header

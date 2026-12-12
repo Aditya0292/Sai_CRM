@@ -28,6 +28,7 @@ import { ToastProvider, ErrorBoundary } from '@/components/ui';
 import { ProtectedRoute } from '@/app/route-guards/ProtectedRoute';
 import { AccessDenied } from '@/app/route-guards/AccessDenied';
 import { AppShell } from '@/components/layout/AppShell';
+import { supabase } from '@/lib/supabase';
 import '@/lib/i18n';
 
 import { LoginPage } from '@/features/auth';
@@ -359,7 +360,26 @@ describe('Full-Application Resilience Testing Agent', () => {
   beforeEach(() => {
     unhandledRejections = [];
     process.on('unhandledRejection', rejectionHandler);
-    localStorage.setItem('rushi_crm_demo_auth', 'true');
+    const mockUser = {
+      id: '00000000-0000-0000-0000-000000000001',
+      email: 'rushikesh@rushicrm.local',
+      user_metadata: { full_name: 'Rushikesh Desai', role: 'owner' },
+    };
+    const mockSession = {
+      access_token: 'test-token',
+      refresh_token: 'test-refresh',
+      token_type: 'bearer',
+      expires_in: 3600,
+      user: mockUser,
+    };
+    vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({
+      data: { session: mockSession as never },
+      error: null,
+    });
+    vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({
+      data: { user: mockUser as never },
+      error: null,
+    });
   });
 
   afterEach(() => {

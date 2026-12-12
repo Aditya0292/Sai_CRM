@@ -4,6 +4,7 @@
  */
 
 import http from 'http';
+import crypto from 'crypto';
 import { URL, fileURLToPath } from 'url';
 import pg from 'pg';
 
@@ -11,6 +12,126 @@ const PORT = parseInt(process.env.PORT || '54321', 10);
 const DATABASE_URL =
   process.env.DATABASE_URL ||
   'postgresql://neondb_owner:npg_wZc9mVASfG0o@ep-young-river-b3ue574y-pooler.c-4.ap-southeast-1.aws.neon.tech/neondb?uselibpqcompat=true&sslmode=require';
+
+// Server-side admin credentials & HMAC signing key (never exposed to client)
+const ADMIN_USER_ID = '00000000-0000-0000-0000-000000000001';
+const ADMIN_USERNAME = (process.env.ADMIN_USERNAME || 'Rushikesh Desai').trim();
+const ADMIN_EMAIL = 'rushikesh@rushicrm.com';
+const ADMIN_PASSWORD_DIGEST = crypto
+  .createHash('sha256')
+  .update(process.env.ADMIN_PASSWORD || '8070100')
+  .digest();
+const AUTH_SECRET =
+  process.env.AUTH_SECRET ||
+  crypto.createHmac('sha256', 'rushi-crm-jwt-secret').update(DATABASE_URL).digest('hex');
+
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const MAX_LOGIN_ATTEMPTS = 10;
+const failedLoginAttempts = new Map();
+
+function base64UrlEncode(input) {
+  return Buffer.from(input)
+    .toString('base64')
+    .replace(/=/g, '')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_');
+}
+
+function base64UrlDecode(str) {
+  const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+  return Buffer.from(padded, 'base64').toString('utf8');
+}
+
+function signJwt(payload, expiresInSeconds = 86400) {
+  const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const now = Math.floor(Date.now() / 1000);
+  const body = base64UrlEncode(
+    JSON.stringify({ ...payload, iat: now, exp: now + expiresInSeconds }),
+  );
+  const signingInput = `${header}.${body}`;
+  const sig = crypto
+    .createHmac('sha256', AUTH_SECRET)
+    .update(signingInput)
+    .digest('base64')
+    .replace(/=/g, '')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_');
+  return `${signingInput}.${sig}`;
+}
+
+function verifyJwt(token) {
+  if (!token || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [header, body, sig] = parts;
+  const expectedSig = crypto
+    .createHmac('sha256', AUTH_SECRET)
+    .update(`${header}.${body}`)
+    .digest('base64')
+    .replace(/=/g, '')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_');
+
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+
+  try {
+    const payload = JSON.parse(base64UrlDecode(body));
+    const now = Math.floor(Date.now() / 1000);
+    if (!payload.sub || !payload.exp || payload.exp <= now) {
+      return null;
+    }
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+function authenticateRequest(req) {
+  const authHeader = req.headers?.authorization || req.headers?.Authorization || '';
+  if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
+    return null;
+  }
+  const token = authHeader.slice(7).trim();
+  return verifyJwt(token);
+}
+
+function verifyAdminPassword(password) {
+  if (typeof password !== 'string' || password.length === 0) return false;
+  const digest = crypto.createHash('sha256').update(password).digest();
+  return crypto.timingSafeEqual(digest, ADMIN_PASSWORD_DIGEST);
+}
+
+function getClientIp(req) {
+  const fwd = req.headers?.['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.length > 0) {
+    return fwd.split(',')[0].trim();
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function isRateLimited(ip) {
+  const entry = failedLoginAttempts.get(ip);
+  if (!entry) return false;
+  if (Date.now() - entry.firstAt > LOGIN_WINDOW_MS) {
+    failedLoginAttempts.delete(ip);
+    return false;
+  }
+  return entry.count >= MAX_LOGIN_ATTEMPTS;
+}
+
+function recordFailedLogin(ip) {
+  const now = Date.now();
+  const entry = failedLoginAttempts.get(ip);
+  if (!entry || now - entry.firstAt > LOGIN_WINDOW_MS) {
+    failedLoginAttempts.set(ip, { count: 1, firstAt: now });
+  } else {
+    entry.count += 1;
+  }
+}
 
 const pool = new pg.Pool({
   connectionString: DATABASE_URL,
@@ -188,42 +309,99 @@ export async function handleRequest(req, res) {
 
   // 2. Auth endpoints (/auth/v1/*)
   if (pathname.startsWith('/auth/v1/')) {
-    const authEndpoint = pathname.replace('/auth/v1/', '');
+    const authEndpoint = pathname.replace('/auth/v1/', '').split('?')[0];
 
-    if (authEndpoint === 'token') {
+    if (authEndpoint === 'token' && req.method === 'POST') {
+      const ip = getClientIp(req);
+      if (isRateLimited(ip)) {
+        res.writeHead(429, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            error: 'rate_limit',
+            error_description:
+              'Too many failed login attempts. Please wait 15 minutes and try again.',
+          }),
+        );
+        return;
+      }
+
       const body = await readBody(req);
-      const email = body.email || 'owner@rushicrm.com';
+      const rawIdentifier = String(body.username || body.email || '').trim();
+      const rawPassword = String(body.password || '');
+
+      const isAdminMatch =
+        rawIdentifier.toLowerCase() === ADMIN_USERNAME.toLowerCase() &&
+        verifyAdminPassword(rawPassword);
+
+      if (!isAdminMatch) {
+        recordFailedLogin(ip);
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            error: 'invalid_grant',
+            error_description: 'Invalid username or password',
+          }),
+        );
+        return;
+      }
+
+      failedLoginAttempts.delete(ip);
+      const userObj = {
+        id: ADMIN_USER_ID,
+        aud: 'authenticated',
+        role: 'authenticated',
+        email: ADMIN_EMAIL,
+        email_confirmed_at: new Date().toISOString(),
+        user_metadata: { full_name: ADMIN_USERNAME, username: ADMIN_USERNAME },
+        app_metadata: { provider: 'username', role: 'owner' },
+      };
+
+      const accessToken = signJwt(
+        {
+          sub: ADMIN_USER_ID,
+          role: 'authenticated',
+          email: ADMIN_EMAIL,
+          username: ADMIN_USERNAME,
+        },
+        86400,
+      );
+      const refreshToken = signJwt(
+        { sub: ADMIN_USER_ID, type: 'refresh' },
+        60 * 60 * 24 * 7,
+      );
+
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(
         JSON.stringify({
-          access_token: 'neon-jwt-token-active',
+          access_token: accessToken,
           token_type: 'bearer',
           expires_in: 86400,
-          refresh_token: 'neon-refresh-token',
-          user: {
-            id: '00000000-0000-0000-0000-000000000001',
-            aud: 'authenticated',
-            role: 'authenticated',
-            email,
-            email_confirmed_at: new Date().toISOString(),
-            user_metadata: { full_name: 'Aditya (Owner)' },
-            app_metadata: { provider: 'email' },
-          },
+          refresh_token: refreshToken,
+          user: userObj,
         }),
       );
       return;
     }
 
     if (authEndpoint === 'user') {
+      const authUser = authenticateRequest(req);
+      if (!authUser) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Authentication required' }));
+        return;
+      }
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(
         JSON.stringify({
-          id: '00000000-0000-0000-0000-000000000001',
+          id: authUser.sub,
           aud: 'authenticated',
           role: 'authenticated',
-          email: 'owner@rushicrm.com',
-          user_metadata: { full_name: 'Aditya (Owner)' },
-          app_metadata: { provider: 'email' },
+          email: authUser.email || ADMIN_EMAIL,
+          user_metadata: {
+            full_name: authUser.username || ADMIN_USERNAME,
+            username: authUser.username || ADMIN_USERNAME,
+          },
+          app_metadata: { provider: 'username', role: 'owner' },
         }),
       );
       return;
@@ -235,19 +413,8 @@ export async function handleRequest(req, res) {
       return;
     }
 
-    // Default auth fallback
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(
-      JSON.stringify({
-        session: {
-          access_token: 'neon-jwt-token-active',
-          user: {
-            id: '00000000-0000-0000-0000-000000000001',
-            email: 'owner@rushicrm.com',
-          },
-        },
-      }),
-    );
+    res.writeHead(404, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Auth endpoint not found' }));
     return;
   }
 
@@ -260,13 +427,21 @@ export async function handleRequest(req, res) {
       return;
     }
 
+    const isPublicRpc = funcName === 'get_public_visiting_card';
+    const authUser = authenticateRequest(req);
+    if (!isPublicRpc && !authUser) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Authentication required' }));
+      return;
+    }
+
     const body = await readBody(req);
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
-      await client.query(
-        "SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true)",
-      );
+      await client.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [
+        authUser?.sub || '',
+      ]);
 
       // Check if function accepts json parameter
       const rpcSql = `SELECT public.${funcName}($1::jsonb)`;
@@ -297,6 +472,15 @@ export async function handleRequest(req, res) {
     if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(rawTableName)) {
       res.writeHead(400, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Invalid table name' }));
+      return;
+    }
+
+    const isPublicQrSubmit =
+      rawTableName === 'qr_registrations' && req.method === 'POST';
+    const authUser = authenticateRequest(req);
+    if (!isPublicQrSubmit && !authUser) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Authentication required' }));
       return;
     }
 
@@ -394,9 +578,9 @@ export async function handleRequest(req, res) {
     let client;
     try {
       client = await pool.connect();
-      await client.query(
-        "SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true)",
-      );
+      await client.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [
+        authUser?.sub || '',
+      ]);
 
       // --- GET ---
       if (req.method === 'GET') {
