@@ -1,0 +1,23 @@
+name: Uptime Keep-Alive (Render + Neon DB)
+
+on:
+  schedule:
+    # Ping every 10 minutes to keep Render Free tier and Neon DB compute warm
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    name: Ping Render Backend, Neon DB & Vercel Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render + Neon DB /health
+        run: |
+          echo "Pinging Render backend + Neon DB..."
+          curl -fsS --max-time 60 "https://rushi-crm-api.onrender.com/health"
+          echo ""
+
+      - name: Ping Vercel Frontend
+        run: |
+          echo "Pinging Vercel frontend..."
+          curl -fsSI --max-time 20 "https://sai-crm-rxxl.vercel.app/login" | head -n 5

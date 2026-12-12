@@ -158,17 +158,31 @@ export async function handleRequest(req, res) {
   const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = parsedUrl.pathname;
 
-  // 1. Healthcheck / root
+  // 1. Healthcheck / root (also pings Neon DB to keep compute warm)
   if (pathname === '/' || pathname === '/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(
-      JSON.stringify({
-        status: 'online',
-        service: 'Rushi CRM Neon DB Backend',
-        database: 'Neon PostgreSQL (Connected)',
-        timestamp: new Date().toISOString(),
-      }),
-    );
+    try {
+      await pool.query('SELECT 1');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          status: 'online',
+          service: 'Rushi CRM Neon DB Backend',
+          database: 'Neon PostgreSQL (Connected)',
+          timestamp: new Date().toISOString(),
+        }),
+      );
+    } catch (err) {
+      res.writeHead(503, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          status: 'degraded',
+          service: 'Rushi CRM Neon DB Backend',
+          database: 'Neon PostgreSQL (Unavailable)',
+          error: err instanceof Error ? err.message : 'Database ping failed',
+          timestamp: new Date().toISOString(),
+        }),
+      );
+    }
     return;
   }
 

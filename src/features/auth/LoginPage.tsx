@@ -6,7 +6,7 @@ import { useState, useRef, type FormEvent } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/app/providers/AuthProvider';
-import { Button, Input } from '@/components/ui';
+import { Button, Input, DownloadAppActions } from '@/components/ui';
 import { LanguageSelector } from '@/components/layout/LanguageSelector';
 
 export function LoginPage() {
@@ -152,6 +152,10 @@ export function LoginPage() {
               Gives owner access to both <em>Rushi Cattle Feed</em> and{' '}
               <em>Rushi PVC Pipes</em>.
             </p>
+          </div>
+
+          <div className="mt-4 border-t border-slate-100 pt-4">
+            <DownloadAppActions />
           </div>
         </div>
       </div>

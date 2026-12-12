@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useBusiness } from '@/app/providers/BusinessProvider';
 import { useConnection } from '@/app/providers/ConnectionProvider';
 import { isOwner } from '@/lib/permissions';
+import { DownloadAppActions } from '@/components/ui/DownloadAppActions';
 import clsx from 'clsx';
 
 interface NavItem {
@@ -272,8 +273,9 @@ export function SidebarNav() {
         })}
       </nav>
 
-      {/* Footer Status & Help */}
+      {/* Footer Status & Download App */}
       <div className="space-y-2 border-t border-slate-200 p-3 text-xs text-slate-500">
+        <DownloadAppActions compact />
         <div className="flex items-center gap-2 px-2 py-1">
           <span
             className={clsx(

@@ -22,3 +22,4 @@ export { default as ConfirmDialog, type ConfirmDialogProps } from './ConfirmDial
 export { default as Card, type CardProps } from './Card';
 export { default as Modal, type ModalProps } from './Modal';
 export { ErrorBoundary, type ErrorBoundaryProps } from './ErrorBoundary';
+export { DownloadAppActions, type DownloadAppActionsProps } from './DownloadAppActions';
