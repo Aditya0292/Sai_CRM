@@ -12,15 +12,27 @@ function isRunningInCapacitor(): boolean {
   return Boolean(cap?.isNativePlatform?.());
 }
 
-export interface DownloadAppActionsProps {
-  compact?: boolean;
+function isStandalonePwa(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(display-mode: standalone)').matches;
 }
 
-export function DownloadAppActions({ compact = false }: DownloadAppActionsProps) {
+export interface DownloadAppActionsProps {
+  compact?: boolean;
+  variant?: 'card' | 'topbar';
+}
+
+export function DownloadAppActions({
+  compact = false,
+  variant = 'card',
+}: DownloadAppActionsProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(
     null,
   );
   const [installed, setInstalled] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
 
   useEffect(() => {
     const handleBeforeInstall = (e: Event) => {
@@ -30,6 +42,7 @@ export function DownloadAppActions({ compact = false }: DownloadAppActionsProps)
     const handleInstalled = () => {
       setInstalled(true);
       setDeferredPrompt(null);
+      setShowGuide(false);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
@@ -41,33 +54,95 @@ export function DownloadAppActions({ compact = false }: DownloadAppActionsProps)
     };
   }, []);
 
-  // Hide inside the native Android APK itself
-  if (isRunningInCapacitor()) {
+  // Hide inside the native Android APK or already-installed standalone desktop app
+  if (isRunningInCapacitor() || isStandalonePwa() || installed) {
     return null;
   }
 
   const handleInstallClick = async () => {
-    if (!deferredPrompt) return;
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      setInstalled(true);
+    if (deferredPrompt) {
+      await deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setInstalled(true);
+      }
+      setDeferredPrompt(null);
+      return;
     }
-    setDeferredPrompt(null);
+    setShowGuide((prev) => !prev);
   };
 
-  return (
-    <div className={compact ? 'space-y-1.5' : 'space-y-2'}>
-      {deferredPrompt && !installed && (
+  if (variant === 'topbar') {
+    return (
+      <div className="relative">
         <button
           type="button"
           onClick={() => void handleInstallClick()}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+          className="inline-flex min-h-touch items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 shadow-sm transition hover:bg-blue-100"
+          title="Download / Install Rushi CRM on Desktop or Mobile"
         >
-          <span aria-hidden="true">📲</span>
-          <span>Install Web App</span>
+          <span aria-hidden="true">💻</span>
+          <span className="hidden sm:inline">Download App</span>
+          <span className="sm:hidden">Install</span>
         </button>
+
+        {showGuide && (
+          <div
+            role="dialog"
+            aria-label="Download or Install Rushi CRM"
+            className="absolute right-0 top-12 z-50 w-72 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold text-slate-900">Download Rushi CRM App</h3>
+              <button
+                type="button"
+                onClick={() => setShowGuide(false)}
+                className="text-xs text-slate-400 hover:text-slate-700"
+              >
+                ✕
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-slate-600">
+              <strong>On PC / Desktop (Chrome or Edge):</strong> Click the{' '}
+              <span className="rounded bg-slate-100 px-1 font-semibold">⊕ Install</span>{' '}
+              icon in your browser address bar, or open{' '}
+              <span className="font-semibold">
+                ⋮ Menu → Cast, save, and share → Install Rushi CRM
+              </span>{' '}
+              to add it to your Desktop.
+            </p>
+            <a
+              href="/downloads/rushi-crm.apk"
+              download="Rushi-CRM.apk"
+              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+            >
+              <span aria-hidden="true">📱</span>
+              <span>Download Android (.apk)</span>
+            </a>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className={compact ? 'space-y-1.5' : 'space-y-2'}>
+      <button
+        type="button"
+        onClick={() => void handleInstallClick()}
+        className="flex w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+      >
+        <span aria-hidden="true">💻</span>
+        <span>Install Desktop / Web App</span>
+      </button>
+
+      {showGuide && (
+        <p className="rounded border border-blue-100 bg-blue-50/60 p-2 text-[11px] text-slate-600">
+          In Chrome/Edge on PC, click the <strong>⊕ Install</strong> icon in the address
+          bar (or <strong>⋮ Menu → Install Rushi CRM</strong>) to install on Desktop.
+        </p>
       )}
+
       <a
         href="/downloads/rushi-crm.apk"
         download="Rushi-CRM.apk"

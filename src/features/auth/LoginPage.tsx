@@ -54,7 +54,8 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col justify-center bg-slate-50 py-12 sm:px-6 lg:px-8">
-      <div className="absolute right-4 top-4">
+      <div className="absolute right-4 top-4 flex items-center gap-2">
+        <DownloadAppActions variant="topbar" />
         <LanguageSelector />
       </div>
 

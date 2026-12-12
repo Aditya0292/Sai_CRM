@@ -9,6 +9,7 @@ import { useBusiness } from '@/app/providers/BusinessProvider';
 import { BusinessSelector } from './BusinessSelector';
 import { LanguageSelector } from './LanguageSelector';
 import { UserMenu } from './UserMenu';
+import { DownloadAppActions } from '@/components/ui/DownloadAppActions';
 import clsx from 'clsx';
 
 export interface TopBarProps {
@@ -72,8 +73,9 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
         </div>
       </div>
 
-      {/* Right: Business Selector, Language Selector, User Menu */}
+      {/* Right: Download App, Business Selector, Language Selector, User Menu */}
       <div className="flex items-center gap-2 sm:gap-3">
+        <DownloadAppActions variant="topbar" />
         <BusinessSelector />
         <LanguageSelector />
         <UserMenu />
