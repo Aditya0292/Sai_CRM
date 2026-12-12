@@ -19,31 +19,6 @@ function isStandalonePwa(): boolean {
   return window.matchMedia('(display-mode: standalone)').matches;
 }
 
-function triggerPcLauncherDownload(appUrl: string) {
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Rushi CRM — Desktop Launcher</title>
-  <meta http-equiv="refresh" content="0; url=${appUrl}" />
-  <script>window.location.replace(${JSON.stringify(appUrl)});</script>
-</head>
-<body style="font-family:system-ui,sans-serif;padding:24px;text-align:center;">
-  <h2>Opening Rushi CRM...</h2>
-  <p><a href="${appUrl}">Click here if it does not open automatically</a></p>
-</body>
-</html>`;
-  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'Rushi-CRM-Web-PC.html';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
 export interface DownloadAppActionsProps {
   compact?: boolean;
   variant?: 'card' | 'topbar';
@@ -57,7 +32,7 @@ export function DownloadAppActions({
     null,
   );
   const [installed, setInstalled] = useState(false);
-  const [downloadedNotice, setDownloadedNotice] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
 
   useEffect(() => {
     const handleBeforeInstall = (e: Event) => {
@@ -67,7 +42,7 @@ export function DownloadAppActions({
     const handleInstalled = () => {
       setInstalled(true);
       setDeferredPrompt(null);
-      setDownloadedNotice(false);
+      setShowGuide(false);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
@@ -84,7 +59,7 @@ export function DownloadAppActions({
     return null;
   }
 
-  const handleDownloadOnPc = async () => {
+  const handleInstallDesktop = async () => {
     if (deferredPrompt) {
       await deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
@@ -94,14 +69,7 @@ export function DownloadAppActions({
       setDeferredPrompt(null);
       return;
     }
-
-    const targetUrl =
-      typeof window !== 'undefined'
-        ? `${window.location.origin}/login`
-        : 'https://sai-crm-rxxl.vercel.app/login';
-    triggerPcLauncherDownload(targetUrl);
-    setDownloadedNotice(true);
-    setTimeout(() => setDownloadedNotice(false), 5000);
+    setShowGuide((prev) => !prev);
   };
 
   if (variant === 'topbar') {
@@ -109,22 +77,51 @@ export function DownloadAppActions({
       <div className="relative">
         <button
           type="button"
-          onClick={() => void handleDownloadOnPc()}
+          onClick={() => void handleInstallDesktop()}
           className="inline-flex min-h-touch items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 shadow-sm transition hover:bg-blue-100"
-          title="Download Rushi CRM on Web PC"
+          title="Install Rushi CRM as a Desktop App"
         >
           <span aria-hidden="true">💻</span>
-          <span>Download on Web PC</span>
+          <span>Install Desktop App</span>
         </button>
 
-        {downloadedNotice && (
+        {showGuide && (
           <div
-            role="status"
-            className="absolute right-0 top-12 z-50 w-72 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 shadow-lg"
+            role="dialog"
+            aria-label="Install Rushi CRM Desktop App"
+            className="absolute right-0 top-12 z-50 w-80 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-xl"
           >
-            <strong>Downloaded Rushi-CRM-Web-PC.html</strong> to your PC! Double-click it
-            anytime to open Rushi CRM (or click <strong>⊕</strong> in Chrome/Edge address
-            bar to pin as a Desktop icon).
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold text-slate-900">
+                Install as PC Desktop App
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowGuide(false)}
+                className="text-xs text-slate-400 hover:text-slate-700"
+              >
+                ✕
+              </button>
+            </div>
+            <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-xs text-slate-600">
+              <li>
+                In <strong>Chrome / Edge / Brave</strong>, click the{' '}
+                <span className="rounded bg-slate-100 px-1 font-semibold">⊕ Install</span>{' '}
+                icon on the right side of the address bar.
+              </li>
+              <li>
+                Or open browser menu (<strong>⋮</strong> or <strong>≡</strong>) →{' '}
+                <strong>Save and share</strong> → <strong>Install Rushi CRM…</strong>
+              </li>
+            </ol>
+            <a
+              href="/downloads/rushi-crm.apk"
+              download="Rushi-CRM.apk"
+              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+            >
+              <span aria-hidden="true">📱</span>
+              <span>Download Android (.apk)</span>
+            </a>
           </div>
         )}
       </div>
@@ -135,17 +132,18 @@ export function DownloadAppActions({
     <div className={compact ? 'space-y-1.5' : 'space-y-2'}>
       <button
         type="button"
-        onClick={() => void handleDownloadOnPc()}
+        onClick={() => void handleInstallDesktop()}
         className="flex w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
       >
         <span aria-hidden="true">💻</span>
-        <span>Download on Web PC</span>
+        <span>Install Desktop App</span>
       </button>
 
-      {downloadedNotice && (
-        <p className="rounded border border-emerald-200 bg-emerald-50 p-2 text-[11px] text-emerald-800">
-          Downloaded <strong>Rushi-CRM-Web-PC.html</strong>! Double-click it on your PC to
-          open Rushi CRM.
+      {showGuide && (
+        <p className="rounded border border-blue-100 bg-blue-50/60 p-2 text-[11px] text-slate-600">
+          Click the <strong>⊕ Install</strong> icon in the address bar (or{' '}
+          <strong>Menu → Save and share → Install Rushi CRM</strong>) to launch it in its
+          own Desktop window.
         </p>
       )}
 
