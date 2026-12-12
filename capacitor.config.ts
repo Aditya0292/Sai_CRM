@@ -5,7 +5,9 @@ const config: CapacitorConfig = {
   appName: 'Rushi CRM',
   webDir: 'dist',
   server: {
+    url: 'https://sai-crm-rxxl.vercel.app',
     androidScheme: 'https',
+    cleartext: false,
   },
   android: {
     allowMixedContent: false,
