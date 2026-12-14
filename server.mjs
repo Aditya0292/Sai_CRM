@@ -8,6 +8,9 @@ import crypto from 'crypto';
 import { URL, fileURLToPath } from 'url';
 import pg from 'pg';
 
+pg.types.setTypeParser(20, (val) => (val === null ? null : parseInt(val, 10)));
+pg.types.setTypeParser(1700, (val) => (val === null ? null : parseFloat(val)));
+
 const PORT = parseInt(process.env.PORT || '54321', 10);
 const DATABASE_URL =
   process.env.DATABASE_URL ||
@@ -443,21 +446,98 @@ export async function handleRequest(req, res) {
         authUser?.sub || '',
       ]);
 
-      // Check if function accepts json parameter
-      const rpcSql = `SELECT public.${funcName}($1::jsonb)`;
-      let result;
-      try {
-        result = await client.query(rpcSql, [JSON.stringify(body)]);
-      } catch {
-        // Fallback to calling with no args or direct parameters
-        result = await client.query(`SELECT public.${funcName}()`);
+      const metaRes = await client.query(
+        `SELECT p.proargnames,
+                COALESCE(
+                  ARRAY(
+                    SELECT format_type(t, NULL)
+                    FROM unnest(p.proargtypes) WITH ORDINALITY AS u(t, ord)
+                    ORDER BY ord
+                  ),
+                  ARRAY[]::text[]
+                ) AS argtype_names
+         FROM pg_catalog.pg_proc p
+         JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+         WHERE n.nspname = 'public' AND p.proname = $1
+         LIMIT 1`,
+        [funcName],
+      );
+
+      if (metaRes.rows.length === 0) {
+        await client.query('ROLLBACK');
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            code: 'PGRST202',
+            message: `Could not find the function public.${funcName} in the schema cache`,
+          }),
+        );
+        return;
       }
 
+      const argNames = metaRes.rows[0].proargnames || [];
+      const argTypeNames = metaRes.rows[0].argtype_names || [];
+      const argTypeMap = new Map();
+      for (let i = 0; i < argNames.length && i < argTypeNames.length; i++) {
+        if (argNames[i]) {
+          argTypeMap.set(argNames[i], argTypeNames[i]);
+        }
+      }
+
+      const paramsObj =
+        body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+      const rpcKeys = Object.keys(paramsObj).filter(
+        (k) => paramsObj[k] !== undefined && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(k),
+      );
+
+      const assignments = [];
+      const rpcValues = [];
+      rpcKeys.forEach((key, idx) => {
+        const pgType = argTypeMap.get(key);
+        let val = paramsObj[key];
+        if ((pgType === 'jsonb' || pgType === 'json') && val !== null) {
+          val = typeof val === 'string' ? val : JSON.stringify(val);
+        }
+        rpcValues.push(val);
+        assignments.push(
+          `"${key}" := $${idx + 1}${pgType ? `::${pgType}` : ''}`,
+        );
+      });
+
+      const rpcSql = `SELECT public."${funcName}"(${assignments.join(', ')})`;
+      const result = await client.query(rpcSql, rpcValues);
+
       await client.query('COMMIT');
+
+      const isSingle = req.headers['accept']?.includes('vnd.pgrst.object+json');
+      let responsePayload = result.rows;
+      if (
+        result.fields.length === 1 &&
+        result.fields[0].name === funcName &&
+        result.rows.length <= 1
+      ) {
+        const scalarVal = result.rows[0]?.[funcName];
+        responsePayload = scalarVal === undefined ? null : scalarVal;
+      } else if (isSingle) {
+        if (result.rows.length === 0) {
+          res.writeHead(406, { 'Content-Type': 'application/json' });
+          res.end(
+            JSON.stringify({
+              code: 'PGRST116',
+              message: 'JSON object requested, multiple (or no) rows returned',
+              details: 'The result contains 0 rows',
+            }),
+          );
+          return;
+        }
+        responsePayload = result.rows[0];
+      }
+
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(result.rows[0]?.json ?? result.rows));
+      res.end(JSON.stringify(responsePayload));
     } catch (err) {
-      await client.query('ROLLBACK');
+      await client.query('ROLLBACK').catch(() => {});
+      console.error(`[Error RPC ${funcName}]`, err.message);
       res.writeHead(400, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ message: err.message, code: err.code }));
     } finally {
@@ -578,9 +658,6 @@ export async function handleRequest(req, res) {
     let client;
     try {
       client = await pool.connect();
-      await client.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [
-        authUser?.sub || '',
-      ]);
 
       // --- GET ---
       if (req.method === 'GET') {
@@ -591,7 +668,13 @@ export async function handleRequest(req, res) {
         const sql =
           `SELECT ${allSelects} FROM public."${rawTableName}" t ${allJoins} ${whereSql} ${orderClause} ${limitClause}`.trim();
 
+        await client.query('BEGIN');
+        await client.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [
+          authUser?.sub || '',
+        ]);
         const result = await client.query(sql, values);
+        await client.query('COMMIT');
+
         const isSingle = req.headers['accept']?.includes('vnd.pgrst.object+json');
 
         res.setHeader('Content-Type', 'application/json');
@@ -602,7 +685,8 @@ export async function handleRequest(req, res) {
             res.writeHead(406);
             res.end(
               JSON.stringify({
-                message: 'No rows found',
+                code: 'PGRST116',
+                message: 'JSON object requested, multiple (or no) rows returned',
                 details: 'The result contains 0 rows',
               }),
             );
@@ -629,9 +713,12 @@ export async function handleRequest(req, res) {
         }
 
         await client.query('BEGIN');
+        await client.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [
+          authUser?.sub || '',
+        ]);
         const insertedRows = [];
         for (const rec of records) {
-          const cols = Object.keys(rec);
+          const cols = Object.keys(rec).filter((c) => rec[c] !== undefined);
           const colNames = cols.map((c) => `"${c}"`).join(', ');
           const placeholders = cols.map((_, i) => `$${i + 1}`).join(', ');
           const rowVals = cols.map((c) => rec[c]);
@@ -642,13 +729,11 @@ export async function handleRequest(req, res) {
         }
         await client.query('COMMIT');
 
-        const isSingle =
-          !Array.isArray(body) ||
-          req.headers['prefer']?.includes('return=representation');
+        const isSingle = req.headers['accept']?.includes('vnd.pgrst.object+json');
 
         res.writeHead(201, { 'Content-Type': 'application/json' });
         res.end(
-          JSON.stringify(Array.isArray(body) ? insertedRows : insertedRows[0] || {}),
+          JSON.stringify(isSingle ? insertedRows[0] ?? null : insertedRows),
         );
         return;
       }
@@ -656,7 +741,7 @@ export async function handleRequest(req, res) {
       // --- PATCH (Update) ---
       if (req.method === 'PATCH') {
         const body = await readBody(req);
-        const updateCols = Object.keys(body);
+        const updateCols = Object.keys(body).filter((c) => body[c] !== undefined);
 
         if (updateCols.length === 0) {
           res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -673,23 +758,41 @@ export async function handleRequest(req, res) {
           updateValues.push(body[col]);
         }
 
-        const adjustedWhere = [];
-        for (const [key, rawVal] of searchParams.entries()) {
-          if (['select', 'order', 'limit', 'offset'].includes(key)) continue;
-          if (rawVal.startsWith('eq.')) {
-            adjustedWhere.push(`"${key}" = $${uIdx++}`);
-            const v = rawVal.slice(3);
-            updateValues.push(v === 'true' ? true : v === 'false' ? false : v);
-          }
-        }
+        const shiftedWhere = whereClauses.map((clause) =>
+          clause
+            .replace(/\bt\."/g, '"')
+            .replace(/\$(\d+)/g, (_, num) => `$${parseInt(num, 10) + updateValues.length}`),
+        );
+        const allPatchValues = [...updateValues, ...values];
 
         const whereSql =
-          adjustedWhere.length > 0 ? `WHERE ${adjustedWhere.join(' AND ')}` : '';
+          shiftedWhere.length > 0 ? `WHERE ${shiftedWhere.join(' AND ')}` : '';
         const sql = `UPDATE public."${rawTableName}" SET ${setClauses.join(', ')} ${whereSql} RETURNING *`;
 
         await client.query('BEGIN');
-        const resUpdate = await client.query(sql, updateValues);
+        await client.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [
+          authUser?.sub || '',
+        ]);
+        const resUpdate = await client.query(sql, allPatchValues);
         await client.query('COMMIT');
+
+        const isSingle = req.headers['accept']?.includes('vnd.pgrst.object+json');
+        if (isSingle) {
+          if (resUpdate.rows.length === 0) {
+            res.writeHead(406, { 'Content-Type': 'application/json' });
+            res.end(
+              JSON.stringify({
+                code: 'PGRST116',
+                message: 'JSON object requested, multiple (or no) rows returned',
+                details: 'The result contains 0 rows',
+              }),
+            );
+            return;
+          }
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(resUpdate.rows[0]));
+          return;
+        }
 
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(resUpdate.rows));
@@ -698,11 +801,15 @@ export async function handleRequest(req, res) {
 
       // --- DELETE ---
       if (req.method === 'DELETE') {
+        const cleanWhere = whereClauses.map((c) => c.replace(/\bt\."/g, '"'));
         const whereSql =
-          whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+          cleanWhere.length > 0 ? `WHERE ${cleanWhere.join(' AND ')}` : '';
         const sql = `DELETE FROM public."${rawTableName}" ${whereSql} RETURNING *`;
 
         await client.query('BEGIN');
+        await client.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [
+          authUser?.sub || '',
+        ]);
         const resDel = await client.query(sql, values);
         await client.query('COMMIT');
 
