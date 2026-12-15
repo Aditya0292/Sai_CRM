@@ -117,6 +117,7 @@
     "correlationId": "संदर्भ: {{id}}"
   },
   "customers": {
+    "customer": "ग्राहक",
     "title": "ग्राहक",
     "addCustomer": "ग्राहक जोडा",
     "pvcQuickAdd": "PVC जलद नोंदणी",

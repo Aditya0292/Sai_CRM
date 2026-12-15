@@ -439,7 +439,7 @@ BEGIN
     p_business_id,
     'customer_payment_recorded',
     'customer_payment',
-    v_payment_id::text,
+    v_payment_id,
     jsonb_build_object(
       'amount_paise', p_amount_paise,
       'receipt_number', v_receipt_number,
@@ -530,7 +530,7 @@ BEGIN
     p_business_id,
     'bill_cancelled',
     'bill',
-    p_bill_id::text,
+    p_bill_id,
     jsonb_build_object(
       'bill_number', v_bill.bill_number,
       'reversed_amount_paise', v_bill.total_amount_paise,

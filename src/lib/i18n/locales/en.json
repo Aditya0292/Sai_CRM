@@ -117,6 +117,7 @@
     "correlationId": "Reference: {{id}}"
   },
   "customers": {
+    "customer": "Customer",
     "title": "Customers",
     "addCustomer": "Add Customer",
     "pvcQuickAdd": "PVC Quick-Add",
