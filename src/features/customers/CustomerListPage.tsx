@@ -11,9 +11,17 @@ import { useBusiness } from '@/app/providers/BusinessProvider';
 import {
   fetchCustomers,
   fetchDuplicateReviews,
+  deleteCustomer,
   type CustomerWithMeta,
 } from './api/customerService';
-import { Button, Input, EmptyState, LoadingSpinner } from '@/components/ui';
+import {
+  Button,
+  Input,
+  EmptyState,
+  LoadingSpinner,
+  ConfirmDialog,
+  useToast,
+} from '@/components/ui';
 import { CustomerFormDialog } from './CustomerFormDialog';
 import { PvcQuickAddDialog } from './PvcQuickAddDialog';
 import type { DuplicateReview } from '@/lib/database.types';
@@ -22,6 +30,7 @@ export function CustomerListPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { activeBusiness } = useBusiness();
+  const { addToast } = useToast();
 
   const [customers, setCustomers] = useState<CustomerWithMeta[]>([]);
   const [visibleCount, setVisibleCount] = useState(50);
@@ -30,8 +39,25 @@ export function CustomerListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [editingCustomer, setEditingCustomer] = useState<CustomerWithMeta | null>(null);
+  const [deletingCustomer, setDeletingCustomer] = useState<CustomerWithMeta | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [pvcQuickAddOpen, setPvcQuickAddOpen] = useState(false);
   const latestReqRef = useRef(0);
+
+  const handleConfirmDelete = async () => {
+    if (!deletingCustomer) return;
+    setDeleting(true);
+    const { error: delErr } = await deleteCustomer(deletingCustomer.id);
+    setDeleting(false);
+    if (delErr) {
+      addToast({ type: 'error', message: delErr });
+    } else {
+      addToast({ type: 'success', message: `Deleted ${deletingCustomer.name}` });
+      setDeletingCustomer(null);
+      void loadCustomers();
+    }
+  };
 
   const loadCustomers = useCallback(async () => {
     if (!activeBusiness) {
@@ -193,9 +219,35 @@ export function CustomerListPage() {
                     <td className="px-6 py-4 text-slate-500">{c.area ?? '—'}</td>
                     <td className="px-6 py-4 text-slate-500">{c.date_of_birth ?? '—'}</td>
                     <td className="px-6 py-4 text-right">
-                      <span className="text-xs font-medium text-brand-600 hover:text-brand-800">
-                        View Profile →
-                      </span>
+                      <div
+                        className="inline-flex items-center gap-2"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/customers/${c.id}`)}
+                          className="rounded px-2 py-1 text-xs font-medium text-brand-600 hover:bg-brand-50"
+                        >
+                          Ledger / View
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingCustomer(c);
+                            setAddDialogOpen(true);
+                          }}
+                          className="rounded px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                        >
+                          {t('common.edit')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingCustomer(c)}
+                          className="rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                        >
+                          {t('common.delete')}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -213,7 +265,28 @@ export function CustomerListPage() {
               >
                 <div className="flex items-center justify-between">
                   <h3 className="font-bold text-slate-900">{c.name}</h3>
-                  <span className="text-xs font-medium text-brand-600">→</span>
+                  <div
+                    className="flex items-center gap-2"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingCustomer(c);
+                        setAddDialogOpen(true);
+                      }}
+                      className="rounded px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                    >
+                      {t('common.edit')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeletingCustomer(c)}
+                      className="rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                    >
+                      {t('common.delete')}
+                    </button>
+                  </div>
                 </div>
                 <p className="mt-1 font-mono text-xs text-slate-700">
                   📞 {c.display_phone}
@@ -245,15 +318,34 @@ export function CustomerListPage() {
         </>
       )}
 
-      {/* Add Customer Dialog */}
+      {/* Add / Edit Customer Dialog */}
       {activeBusiness && (
         <CustomerFormDialog
           open={addDialogOpen}
-          onClose={() => setAddDialogOpen(false)}
+          onClose={() => {
+            setAddDialogOpen(false);
+            setEditingCustomer(null);
+          }}
           businessId={activeBusiness.id}
-          onSaved={() => void loadCustomers()}
+          customer={editingCustomer}
+          onSaved={() => {
+            setEditingCustomer(null);
+            void loadCustomers();
+          }}
         />
       )}
+
+      {/* Delete Customer Confirm */}
+      <ConfirmDialog
+        open={Boolean(deletingCustomer)}
+        onClose={() => setDeletingCustomer(null)}
+        onConfirm={() => void handleConfirmDelete()}
+        title="Delete Customer"
+        description={`Delete "${deletingCustomer?.name ?? ''}"? If they have existing bills or ledger history, they will be archived cleanly.`}
+        confirmLabel={t('common.delete')}
+        destructive
+        loading={deleting}
+      />
 
       {/* PVC Quick-Add Dialog */}
       {activeBusiness && (

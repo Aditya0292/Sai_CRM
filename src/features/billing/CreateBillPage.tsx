@@ -4,12 +4,12 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useBusiness } from '@/app/providers/BusinessProvider';
 import { fetchCustomers } from '@/features/customers';
 import { fetchProducts } from '@/features/products';
-import { createBill } from './api/billingService';
+import { createBill, fetchBillById, updateBill } from './api/billingService';
 import { Button, Input, Select, LoadingSpinner } from '@/components/ui';
 import { todayInBusinessTz } from '@/lib/dates';
 import { paiseToRupees } from '@/lib/money';
@@ -24,6 +24,8 @@ interface LineItemState {
 }
 
 export function CreateBillPage() {
+  const { id: editBillId } = useParams<{ id: string }>();
+  const isEditMode = Boolean(editBillId);
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { activeBusiness } = useBusiness();
@@ -61,8 +63,32 @@ export function CreateBillPage() {
     ]);
     setCustomers(custRes.data);
     setProducts(prodRes.data);
+
+    if (editBillId) {
+      const { data: existing } = await fetchBillById(editBillId);
+      if (existing) {
+        setCustomerId(existing.customer_id);
+        setBillDate(existing.bill_date);
+        setDueDate(existing.due_date ?? '');
+        setDiscountRupees(String(paiseToRupees(existing.discount_paise)));
+        setPaidNowRupees(String(paiseToRupees(existing.paid_now_paise)));
+        setNotes(existing.notes ?? '');
+        if (existing.items && existing.items.length > 0) {
+          setItems(
+            existing.items.map((it) => ({
+              productId: it.product_id ?? '',
+              productName: it.product_name_snapshot,
+              unit: it.unit_snapshot,
+              quantity: String(it.quantity),
+              unitPriceRupees: String(paiseToRupees(it.unit_price_paise)),
+            })),
+          );
+        }
+      }
+    }
+
     setLoadingPrereqs(false);
-  }, [activeBusiness, isCattleFeed]);
+  }, [activeBusiness, isCattleFeed, editBillId]);
 
   useEffect(() => {
     void loadPrereqs();
@@ -208,28 +234,39 @@ export function CreateBillPage() {
     submittingRef.current = true;
     setSubmitting(true);
     try {
-      const { bill, error } = await createBill(activeBusiness.id, {
-        customerId,
-        billDate,
-        dueDate: dueDate || null,
-        items: items.map((i) => ({
-          productId: i.productId || null,
-          productName: i.productName,
-          unit: i.unit,
-          quantity: parseFloat(i.quantity) || 1,
-          unitPriceRupees: parseFloat(i.unitPriceRupees) || 0,
-        })),
-        discountRupees: discount,
-        paidNowRupees: paidNow,
-        notes: notes || null,
-      });
+      const mappedItems = items.map((i) => ({
+        productId: i.productId || null,
+        productName: i.productName,
+        unit: i.unit,
+        quantity: parseFloat(i.quantity) || 1,
+        unitPriceRupees: parseFloat(i.unitPriceRupees) || 0,
+      }));
 
-      if (error || !bill) {
-        setFormError(error ?? 'Failed to create bill');
+      const result =
+        isEditMode && editBillId
+          ? await updateBill(editBillId, activeBusiness.id, {
+              billDate,
+              dueDate: dueDate || undefined,
+              items: mappedItems,
+              discountRupees: discount,
+              notes: notes || undefined,
+            })
+          : await createBill(activeBusiness.id, {
+              customerId,
+              billDate,
+              dueDate: dueDate || null,
+              items: mappedItems,
+              discountRupees: discount,
+              paidNowRupees: paidNow,
+              notes: notes || null,
+            });
+
+      if (result.error || !result.bill) {
+        setFormError(result.error ?? 'Failed to save bill');
         return;
       }
 
-      navigate(`/bills/${bill.id}`);
+      navigate(`/bills/${result.bill.id}`);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Failed to create bill');
     } finally {
@@ -257,10 +294,13 @@ export function CreateBillPage() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          {t('bills.createBill')}
+          {isEditMode ? 'Edit Bill' : t('bills.createBill')}
         </h1>
         <p className="text-sm text-slate-500">
-          {activeBusiness?.name} · Post an immutable sequential Cattle Feed invoice
+          {activeBusiness?.name} ·{' '}
+          {isEditMode
+            ? 'Update bill items, dates, or feed alert schedule'
+            : 'Post an immutable sequential Cattle Feed invoice'}
         </p>
       </div>
 
@@ -311,11 +351,14 @@ export function CreateBillPage() {
 
             <div>
               <Input
-                label={t('bills.dueDate')}
+                label="🌾 Feed Alert / Follow-up Date"
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
               />
+              <p className="mt-1 text-[11px] text-slate-400">
+                Notifies admin on Dashboard when customer feed stock may be low.
+              </p>
             </div>
           </div>
 

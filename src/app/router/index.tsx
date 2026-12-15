@@ -145,6 +145,14 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: '/bills/:id/edit',
+    element: (
+      <ShellWrapper>
+        <CreateBillPage />
+      </ShellWrapper>
+    ),
+  },
+  {
     path: '/bills/:id',
     element: (
       <ShellWrapper>

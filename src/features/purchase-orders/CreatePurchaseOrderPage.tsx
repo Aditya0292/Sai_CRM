@@ -20,8 +20,10 @@ interface OrderLineItem {
   productName: string;
   customerId: string;
   customerName: string;
+  customerMobile: string;
   quantityBags: number;
   unitRateRupees: number;
+  sellingRateRupees: number;
 }
 
 interface LoadCostLineItem {
@@ -56,8 +58,10 @@ export function CreatePurchaseOrderPage() {
       productName: '',
       customerId: '',
       customerName: '',
+      customerMobile: '',
       quantityBags: 100,
       unitRateRupees: 0,
+      sellingRateRupees: 0,
     },
   ]);
 
@@ -103,6 +107,9 @@ export function CreatePurchaseOrderPage() {
               unitRateRupees: selected
                 ? selected.default_price_paise / 100
                 : item.unitRateRupees,
+              sellingRateRupees: selected
+                ? selected.default_price_paise / 100
+                : item.sellingRateRupees,
             }
           : item,
       ),
@@ -118,6 +125,7 @@ export function CreatePurchaseOrderPage() {
               ...item,
               customerId: cId,
               customerName: selected ? selected.name : '',
+              customerMobile: selected ? selected.display_phone : '',
             }
           : item,
       ),
@@ -133,8 +141,10 @@ export function CreatePurchaseOrderPage() {
         productName: '',
         customerId: '',
         customerName: '',
+        customerMobile: '',
         quantityBags: 50,
         unitRateRupees: 0,
+        sellingRateRupees: 0,
       },
     ]);
   };
@@ -199,8 +209,10 @@ export function CreatePurchaseOrderPage() {
           productName: it.productName,
           customerId: it.customerId || null,
           customerName: it.customerName || null,
+          customerMobile: it.customerMobile || null,
           quantityBags: it.quantityBags,
           unitRateRupees: it.unitRateRupees,
+          sellingRateRupees: it.sellingRateRupees,
         })),
         loadCosts: loadCosts.map((lc) => ({
           description: lc.description,
@@ -336,7 +348,7 @@ export function CreatePurchaseOrderPage() {
 
                 <div className="sm:col-span-2">
                   <Select
-                    label={t('purchaseOrders.customerLink')}
+                    label="Customer Name"
                     value={item.customerId}
                     onChange={(e) => handleCustomerSelect(index, e.target.value)}
                   >
@@ -349,9 +361,25 @@ export function CreatePurchaseOrderPage() {
                   </Select>
                 </div>
 
+                <div className="sm:col-span-2">
+                  <Input
+                    label="Mobile No."
+                    value={item.customerMobile}
+                    onChange={(e) => {
+                      const mob = e.target.value;
+                      setItems((prev) =>
+                        prev.map((it, i) =>
+                          i === index ? { ...it, customerMobile: mob } : it,
+                        ),
+                      );
+                    }}
+                    placeholder="98765 XXXXX"
+                  />
+                </div>
+
                 <div className="sm:col-span-1">
                   <Input
-                    label={t('purchaseOrders.bags')}
+                    label="Qty (Bags)"
                     type="number"
                     min="1"
                     value={item.quantityBags}
@@ -368,7 +396,7 @@ export function CreatePurchaseOrderPage() {
 
                 <div className="sm:col-span-2">
                   <Input
-                    label={t('purchaseOrders.ratePerBag')}
+                    label="Purchase Rate (Rs.)"
                     type="number"
                     step="0.01"
                     min="0"
@@ -384,10 +412,35 @@ export function CreatePurchaseOrderPage() {
                   />
                 </div>
 
-                <div className="text-right sm:col-span-1">
-                  <span className="block text-xs text-gray-500">Effective</span>
-                  <span className="text-xs font-semibold text-gray-900">
-                    ₹{(item.unitRateRupees + averageLoadPerBag).toFixed(2)}
+                <div className="sm:col-span-2">
+                  <Input
+                    label="Selling Rate (Rs.)"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={item.sellingRateRupees}
+                    onChange={(e) => {
+                      const rate = parseFloat(e.target.value) || 0;
+                      setItems((prev) =>
+                        prev.map((it, i) =>
+                          i === index ? { ...it, sellingRateRupees: rate } : it,
+                        ),
+                      );
+                    }}
+                  />
+                </div>
+
+                <div className="text-right sm:col-span-2">
+                  <span className="block text-[11px] text-gray-500">
+                    Pur: ₹
+                    {(item.quantityBags * item.unitRateRupees).toLocaleString('en-IN')}
+                  </span>
+                  <span className="block text-[11px] font-semibold text-emerald-700">
+                    Sell: ₹
+                    {(item.quantityBags * item.sellingRateRupees).toLocaleString('en-IN')}
+                  </span>
+                  <span className="block text-[10px] text-gray-400">
+                    Eff: ₹{(item.unitRateRupees + averageLoadPerBag).toFixed(2)}
                   </span>
                 </div>
 

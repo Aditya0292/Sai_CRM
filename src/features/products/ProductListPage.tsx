@@ -5,10 +5,21 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBusiness } from '@/app/providers/BusinessProvider';
-import { fetchProducts, createProduct, updateProduct } from './api/productService';
+import {
+  fetchProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+} from './api/productService';
 import { ProductFormDialog } from './ProductFormDialog';
 import { ProductCsvImportDialog } from './ProductCsvImportDialog';
-import { Button, LoadingSpinner, EmptyState } from '@/components/ui';
+import {
+  Button,
+  LoadingSpinner,
+  EmptyState,
+  ConfirmDialog,
+  useToast,
+} from '@/components/ui';
 import { formatPaise } from '@/lib/money';
 import type { Product } from '@/lib/database.types';
 import type { ProductFormData } from '@/lib/validation';
@@ -16,12 +27,15 @@ import type { ProductFormData } from '@/lib/validation';
 export function ProductListPage() {
   const { t } = useTranslation();
   const { activeBusiness } = useBusiness();
+  const { addToast } = useToast();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [csvDialogOpen, setCsvDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const isCattleFeed = activeBusiness?.kind === 'cattle_feed';
 
@@ -163,16 +177,26 @@ export function ProductListPage() {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setEditingProduct(product);
-                          setDialogOpen(true);
-                        }}
-                      >
-                        {t('common.edit')}
-                      </Button>
+                      <div className="inline-flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setEditingProduct(product);
+                            setDialogOpen(true);
+                          }}
+                        >
+                          {t('common.edit')}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-red-600 hover:bg-red-50"
+                          onClick={() => setDeletingProduct(product)}
+                        >
+                          {t('common.delete')}
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -198,6 +222,31 @@ export function ProductListPage() {
           onImported={() => void loadData()}
         />
       )}
+
+      <ConfirmDialog
+        open={Boolean(deletingProduct)}
+        onClose={() => setDeletingProduct(null)}
+        onConfirm={() => {
+          if (!deletingProduct) return;
+          void (async () => {
+            setDeleting(true);
+            const { error: delErr } = await deleteProduct(deletingProduct.id);
+            setDeleting(false);
+            if (delErr) {
+              addToast({ type: 'error', message: delErr });
+            } else {
+              addToast({ type: 'success', message: `Deleted ${deletingProduct.name}` });
+              setDeletingProduct(null);
+              void loadData();
+            }
+          })();
+        }}
+        title="Delete Product"
+        description={`Delete "${deletingProduct?.name ?? ''}"? If used in existing bills, it will be marked inactive.`}
+        confirmLabel={t('common.delete')}
+        destructive
+        loading={deleting}
+      />
     </div>
   );
 }

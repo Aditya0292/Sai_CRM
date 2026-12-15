@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useBusiness } from '@/app/providers/BusinessProvider';
-import { fetchBills, type BillWithDetails } from './api/billingService';
+import { fetchBills, deleteBill, type BillWithDetails } from './api/billingService';
 import {
   Button,
   Input,
@@ -15,6 +15,8 @@ import {
   MetricCard,
   LoadingSpinner,
   EmptyState,
+  ConfirmDialog,
+  useToast,
 } from '@/components/ui';
 import { formatDate } from '@/lib/dates';
 import { formatPaise } from '@/lib/money';
@@ -23,6 +25,7 @@ export function BillListPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { activeBusiness } = useBusiness();
+  const { addToast } = useToast();
 
   const isCattleFeed = activeBusiness?.kind === 'cattle_feed';
 
@@ -32,6 +35,8 @@ export function BillListPage() {
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
+  const [deletingBill, setDeletingBill] = useState<BillWithDetails | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const latestReqRef = useRef(0);
 
   const loadData = useCallback(async () => {
@@ -232,13 +237,30 @@ export function BillListPage() {
                       />
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => navigate(`/bills/${bill.id}`)}
-                      >
-                        {t('common.view')}
-                      </Button>
+                      <div className="inline-flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => navigate(`/bills/${bill.id}`)}
+                        >
+                          {t('common.view')}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => navigate(`/bills/${bill.id}/edit`)}
+                        >
+                          {t('common.edit')}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-red-600 hover:bg-red-50"
+                          onClick={() => setDeletingBill(bill)}
+                        >
+                          {t('common.delete')}
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -261,6 +283,34 @@ export function BillListPage() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(deletingBill)}
+        onClose={() => setDeletingBill(null)}
+        onConfirm={() => {
+          if (!deletingBill) return;
+          void (async () => {
+            setDeleting(true);
+            const { success, error: delErr } = await deleteBill(deletingBill.id);
+            setDeleting(false);
+            if (!success || delErr) {
+              addToast({ type: 'error', message: delErr ?? 'Failed to delete bill' });
+            } else {
+              addToast({
+                type: 'success',
+                message: `Deleted bill ${deletingBill.bill_number}`,
+              });
+              setDeletingBill(null);
+              void loadData();
+            }
+          })();
+        }}
+        title="Delete Bill"
+        description={`Permanently delete bill ${deletingBill?.bill_number ?? ''}? Its line items and ledger debit will also be removed.`}
+        confirmLabel={t('common.delete')}
+        destructive
+        loading={deleting}
+      />
     </div>
   );
 }

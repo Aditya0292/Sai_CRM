@@ -274,8 +274,10 @@ export const purchaseOrderItemFormSchema = z.object({
   productName: z.string().trim().min(1, 'Product name is required'),
   customerId: z.string().optional().nullable(),
   customerName: z.string().optional().nullable(),
+  customerMobile: z.string().optional().nullable(),
   quantityBags: z.number().int().positive('Quantity must be at least 1 bag'),
   unitRateRupees: z.number().min(0, 'Rate cannot be negative'),
+  sellingRateRupees: z.number().min(0).optional(),
 });
 
 export type PurchaseOrderItemFormData = z.infer<typeof purchaseOrderItemFormSchema>;

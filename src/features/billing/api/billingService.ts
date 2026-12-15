@@ -312,3 +312,127 @@ export async function cancelBill(
     };
   }
 }
+
+/**
+ * Update an existing bill's dates, items, discount, and notes.
+ */
+export async function updateBill(
+  billId: string,
+  businessId: string,
+  input: {
+    billDate: string;
+    dueDate?: string;
+    discountRupees?: number;
+    notes?: string;
+    items: BillFormData['items'];
+  },
+): Promise<{ bill: Bill | null; error: string | null }> {
+  try {
+    let subtotalPaise = 0;
+    const computedItems = input.items.map((item, idx) => {
+      const unitPricePaise = rupeesToPaise(item.unitPriceRupees);
+      const totalPaise = Math.round(item.quantity * unitPricePaise);
+      subtotalPaise += totalPaise;
+      return {
+        bill_id: billId,
+        product_id: item.productId || null,
+        product_name_snapshot: item.productName,
+        unit_snapshot: item.unit,
+        quantity: item.quantity,
+        unit_price_paise: unitPricePaise,
+        total_paise: totalPaise,
+        sort_order: idx,
+      };
+    });
+
+    const discountPaise = rupeesToPaise(input.discountRupees || 0);
+    const totalAmountPaise = Math.max(0, subtotalPaise - discountPaise);
+
+    const { data: existing } = await supabase
+      .from('bills')
+      .select('paid_now_paise, status')
+      .eq('id', billId)
+      .single();
+
+    const paidPaise = Number(existing?.paid_now_paise ?? 0);
+    const balanceDuePaise = Math.max(0, totalAmountPaise - paidPaise);
+    const nextStatus: Bill['status'] =
+      existing?.status === 'cancelled'
+        ? 'cancelled'
+        : balanceDuePaise === 0
+          ? 'paid'
+          : paidPaise > 0
+            ? 'partially_paid'
+            : 'issued';
+
+    const { data: updatedBill, error: updErr } = await supabase
+      .from('bills')
+      .update({
+        bill_date: input.billDate,
+        due_date: input.dueDate || null,
+        subtotal_paise: subtotalPaise,
+        discount_paise: discountPaise,
+        total_amount_paise: totalAmountPaise,
+        balance_due_paise: balanceDuePaise,
+        status: nextStatus,
+        notes: input.notes?.trim() || null,
+      })
+      .eq('id', billId)
+      .eq('business_id', businessId)
+      .select('*')
+      .single();
+
+    if (updErr || !updatedBill) {
+      return { bill: null, error: updErr?.message ?? 'Failed to update bill' };
+    }
+
+    await supabase.from('sale_cost_snapshots').delete().eq('bill_id', billId);
+    await supabase.from('bill_items').delete().eq('bill_id', billId);
+
+    if (computedItems.length > 0) {
+      await supabase.from('bill_items').insert(computedItems);
+    }
+
+    await supabase
+      .from('customer_ledger_entries')
+      .update({
+        entry_date: input.billDate,
+        debit_paise: totalAmountPaise,
+        notes: input.notes?.trim() || null,
+      })
+      .eq('reference_id', billId)
+      .eq('entry_type', 'bill_charge');
+
+    return { bill: updatedBill, error: null };
+  } catch (err) {
+    return {
+      bill: null,
+      error: err instanceof Error ? err.message : 'Failed to update bill',
+    };
+  }
+}
+
+/**
+ * Permanently delete a bill and its dependent line items / ledger entries.
+ */
+export async function deleteBill(
+  billId: string,
+): Promise<{ success: boolean; error: string | null }> {
+  try {
+    await supabase.from('sale_cost_snapshots').delete().eq('bill_id', billId);
+    await supabase.from('bill_revisions').delete().eq('bill_id', billId);
+    await supabase.from('bill_items').delete().eq('bill_id', billId);
+    await supabase.from('customer_ledger_entries').delete().eq('reference_id', billId);
+
+    const { error } = await supabase.from('bills').delete().eq('id', billId);
+    if (error) {
+      return { success: false, error: error.message };
+    }
+    return { success: true, error: null };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Failed to delete bill',
+    };
+  }
+}

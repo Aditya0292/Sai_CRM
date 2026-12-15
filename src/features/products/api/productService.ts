@@ -116,6 +116,28 @@ export async function updateProduct(
 }
 
 /**
+ * Delete or archive a product.
+ */
+export async function deleteProduct(
+  productId: string,
+): Promise<{ error: string | null }> {
+  try {
+    const { error } = await supabase.from('products').delete().eq('id', productId);
+    if (!error) return { error: null };
+    const { error: archErr } = await supabase
+      .from('products')
+      .update({ is_active: false })
+      .eq('id', productId);
+    if (archErr) return { error: archErr.message };
+    return { error: null };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : 'Failed to delete product',
+    };
+  }
+}
+
+/**
  * Bulk create products from a validated CSV import.
  */
 export async function bulkCreateProducts(

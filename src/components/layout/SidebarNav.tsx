@@ -43,7 +43,6 @@ export function SidebarNav() {
       items: [
         { to: '/', labelKey: 'nav.dashboard', icon: '📊' },
         { to: '/customers', labelKey: 'nav.customers', icon: '👥', stage: 2 },
-        { to: '/groups', labelKey: 'nav.groups', icon: '🏷️', stage: 2 },
       ],
     },
     {

@@ -20,9 +20,12 @@ import { todayInBusinessTz, formatDate } from '@/lib/dates';
 import { formatPaise } from '@/lib/money';
 import type { Customer } from '@/lib/database.types';
 import {
-  generateStatementPdf,
+  generateMahalaxmiStatementPdf,
+  downloadPdfFile,
+  sharePdfOnWhatsApp,
   buildStatementWhatsAppText,
   registerDocumentVersion,
+  FIRM_EN,
   type KhateUtaraDocumentSnapshot,
 } from '@/lib/pdf';
 
@@ -88,10 +91,10 @@ export function KhateUtaraPage() {
 
     return {
       firm: {
-        name: activeBusiness.name,
-        tagline: 'Cattle Feed & Agribusiness Suppliers',
-        address: 'Main Market Yard, Sangamner',
-        phone: '9876543210',
+        name: FIRM_EN.name,
+        tagline: FIRM_EN.tagline,
+        address: FIRM_EN.address,
+        phone: '+91 8767301752',
         upi_id: 'rushiagro@upi',
       },
       customer: {
@@ -132,7 +135,7 @@ export function KhateUtaraPage() {
 
     setGeneratingPdf(true);
     try {
-      const { bytes, checksum } = await generateStatementPdf(snapshot);
+      const { bytes, checksum } = await generateMahalaxmiStatementPdf(snapshot, language);
 
       // Audit document version in database
       await registerDocumentVersion({
@@ -147,30 +150,89 @@ export function KhateUtaraPage() {
         fileSizeBytes: bytes.byteLength,
       });
 
-      // Browser download
-      const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Khate-Utara-${selectedCustomer?.name || 'Customer'}-${fromDate}-to-${toDate}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadPdfFile(
+        bytes,
+        `Khate-Utara-${selectedCustomer?.name || 'Customer'}-${language.toUpperCase()}-${fromDate}-to-${toDate}.pdf`,
+      );
     } finally {
       setGeneratingPdf(false);
     }
   };
 
-  const handleShareWhatsApp = () => {
+  const handleShareWhatsApp = async () => {
     const snapshot = buildSnapshot();
     if (!snapshot) return;
 
-    const text = buildStatementWhatsAppText(snapshot);
-    const encodedText = encodeURIComponent(text);
-    const cleanPhone = snapshot.customer.display_phone.replace(/\D/g, '');
-    const phoneParam = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-    const whatsappUrl = `https://wa.me/${phoneParam}?text=${encodedText}`;
+    setGeneratingPdf(true);
+    try {
+      const { bytes } = await generateMahalaxmiStatementPdf(snapshot, language);
+      const text = buildStatementWhatsAppText(snapshot);
+      await sharePdfOnWhatsApp({
+        phone: snapshot.customer.display_phone,
+        message: text,
+        pdfBytes: bytes,
+        filename: `Khate-Utara-${selectedCustomer?.name || 'Customer'}-${language.toUpperCase()}.pdf`,
+      });
+    } finally {
+      setGeneratingPdf(false);
+    }
+  };
 
-    window.open(whatsappUrl, '_blank');
+  const handleMassDownloadPdfs = async () => {
+    if (!activeBusiness || customers.length === 0) return;
+    setGeneratingPdf(true);
+    try {
+      for (const cust of customers.slice(0, 20)) {
+        const { statement: stmt } = await fetchKhateUtara(
+          activeBusiness.id,
+          cust.id,
+          fromDate,
+          toDate,
+        );
+        if (!stmt) continue;
+        const snap: KhateUtaraDocumentSnapshot = {
+          firm: {
+            name: FIRM_EN.name,
+            tagline: FIRM_EN.tagline,
+            address: FIRM_EN.address,
+            phone: '+91 8767301752',
+          },
+          customer: {
+            id: cust.id,
+            name: cust.name,
+            display_phone: cust.display_phone,
+            area: cust.area,
+          },
+          period: {
+            from_date: fromDate,
+            to_date: toDate,
+            generated_date: todayInBusinessTz(),
+          },
+          language,
+          opening_balance_paise: stmt.openingBalancePaise,
+          entries: stmt.entries.map((e) => ({
+            date: e.entryDate,
+            voucher_number: e.referenceNumber || '',
+            particulars: e.notes || e.entryType,
+            debit_paise: e.debitPaise,
+            credit_paise: e.creditPaise,
+            running_balance_paise: e.runningBalancePaise,
+          })),
+          total_debit_paise: stmt.totalDebitPaise,
+          total_credit_paise: stmt.totalCreditPaise,
+          closing_balance_paise: stmt.closingBalancePaise,
+          notice: 'Customer Account Statement',
+          generated_at: new Date().toISOString(),
+        };
+        const { bytes } = await generateMahalaxmiStatementPdf(snap, language);
+        downloadPdfFile(
+          bytes,
+          `Khate-Utara-${cust.name.replace(/[^a-zA-Z0-9_-]/g, '_')}-${language.toUpperCase()}.pdf`,
+        );
+      }
+    } finally {
+      setGeneratingPdf(false);
+    }
   };
 
   const handlePrint = () => {
@@ -212,8 +274,24 @@ export function KhateUtaraPage() {
             >
               📄 {t('khateUtara.downloadPdf', 'Download PDF')}
             </Button>
-            <Button variant="secondary" onClick={handleShareWhatsApp}>
-              📱 {t('khateUtara.shareWhatsApp', 'WhatsApp')}
+            <Button
+              variant="primary"
+              className="bg-emerald-600 hover:bg-emerald-700"
+              onClick={() => {
+                void handleShareWhatsApp();
+              }}
+              disabled={generatingPdf}
+            >
+              💬 {t('khateUtara.shareWhatsApp', 'WhatsApp + PDF')}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                void handleMassDownloadPdfs();
+              }}
+              disabled={generatingPdf}
+            >
+              📥 Mass Download PDFs
             </Button>
             <Button variant="secondary" onClick={handlePrint}>
               🖨️ {t('khateUtara.printStatement')}

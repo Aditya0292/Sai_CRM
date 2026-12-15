@@ -102,8 +102,12 @@ export type PurchaseOrderItemSnapshot = {
   unit: string;
   quantity: number;
   customer_reference?: string | null;
+  customer_name?: string | null;
+  customer_mobile?: string | null;
   unit_price_paise?: number; // Omitted in gate-pass mode
+  selling_rate_paise?: number;
   total_paise?: number; // Omitted in gate-pass mode
+  selling_total_paise?: number;
 };
 
 export type PurchaseOrderDocumentSnapshot = {

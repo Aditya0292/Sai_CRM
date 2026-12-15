@@ -40,7 +40,6 @@ export function MobileNav() {
     cattleFeedOnly?: boolean;
     pvcOnly?: boolean;
   }> = [
-    { to: '/groups', labelKey: 'nav.groups', icon: '🏷️', stage: 2 },
     { to: '/bills', labelKey: 'nav.bills', icon: '🧾', stage: 3, cattleFeedOnly: true },
     {
       to: '/payments',

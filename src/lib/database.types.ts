@@ -372,9 +372,12 @@ export type PurchaseOrderItem = {
   product_name: string;
   customer_id: string | null;
   customer_name: string | null;
+  customer_mobile?: string | null;
   quantity_bags: number;
   unit_rate_paise: number;
+  selling_rate_paise?: number | null;
   total_paise: number;
+  selling_total_paise?: number | null;
   allocated_load_cost_paise: number;
   effective_cost_paise: number;
   created_at: string;
@@ -1023,7 +1026,12 @@ export type Database = {
           ip_address?: string | null;
           created_at?: string;
         };
-        Update: never;
+        Update: {
+          entry_date?: string;
+          debit_paise?: number;
+          credit_paise?: number;
+          notes?: string | null;
+        };
         Relationships: [
           {
             foreignKeyName: 'customer_payments_customer_id_fkey';
@@ -1121,7 +1129,12 @@ export type Database = {
           customer_id: string;
           added_at?: string;
         };
-        Update: never;
+        Update: {
+          entry_date?: string;
+          debit_paise?: number;
+          credit_paise?: number;
+          notes?: string | null;
+        };
         Relationships: [];
       };
       tags: {
@@ -1145,7 +1158,12 @@ export type Database = {
           tag_id: string;
           customer_id: string;
         };
-        Update: never;
+        Update: {
+          entry_date?: string;
+          debit_paise?: number;
+          credit_paise?: number;
+          notes?: string | null;
+        };
         Relationships: [];
       };
       duplicate_reviews: {
@@ -1181,7 +1199,12 @@ export type Database = {
           notes?: string | null;
           created_at?: string;
         };
-        Update: never;
+        Update: {
+          entry_date?: string;
+          debit_paise?: number;
+          credit_paise?: number;
+          notes?: string | null;
+        };
         Relationships: [
           {
             foreignKeyName: 'customer_payments_customer_id_fkey';
@@ -1300,6 +1323,8 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          bill_date?: string;
+          due_date?: string | null;
           subtotal_paise?: number;
           discount_paise?: number;
           total_amount_paise?: number;
@@ -1336,7 +1361,12 @@ export type Database = {
           sort_order?: number;
           created_at?: string;
         };
-        Update: never;
+        Update: {
+          entry_date?: string;
+          debit_paise?: number;
+          credit_paise?: number;
+          notes?: string | null;
+        };
         Relationships: [
           {
             foreignKeyName: 'customer_payments_customer_id_fkey';
@@ -1361,7 +1391,12 @@ export type Database = {
           revised_at?: string;
           snapshot: Record<string, unknown>;
         };
-        Update: never;
+        Update: {
+          entry_date?: string;
+          debit_paise?: number;
+          credit_paise?: number;
+          notes?: string | null;
+        };
         Relationships: [];
       };
       customer_ledger_entries: {
@@ -1379,7 +1414,12 @@ export type Database = {
           notes?: string | null;
           created_at?: string;
         };
-        Update: never;
+        Update: {
+          entry_date?: string;
+          debit_paise?: number;
+          credit_paise?: number;
+          notes?: string | null;
+        };
         Relationships: [
           {
             foreignKeyName: 'customer_payments_customer_id_fkey';
@@ -1405,7 +1445,12 @@ export type Database = {
           created_by?: string | null;
           created_at?: string;
         };
-        Update: never;
+        Update: {
+          entry_date?: string;
+          debit_paise?: number;
+          credit_paise?: number;
+          notes?: string | null;
+        };
         Relationships: [
           {
             foreignKeyName: 'customer_payments_customer_id_fkey';
@@ -1425,7 +1470,12 @@ export type Database = {
           allocated_paise: number;
           allocated_at?: string;
         };
-        Update: never;
+        Update: {
+          entry_date?: string;
+          debit_paise?: number;
+          credit_paise?: number;
+          notes?: string | null;
+        };
         Relationships: [];
       };
       advance_credits: {
@@ -1553,9 +1603,12 @@ export type Database = {
           product_name: string;
           customer_id?: string | null;
           customer_name?: string | null;
+          customer_mobile?: string | null;
           quantity_bags: number;
           unit_rate_paise: number;
+          selling_rate_paise?: number | null;
           total_paise: number;
+          selling_total_paise?: number | null;
           allocated_load_cost_paise?: number;
           effective_cost_paise?: number;
           created_at?: string;

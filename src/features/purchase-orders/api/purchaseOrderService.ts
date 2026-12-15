@@ -114,14 +114,19 @@ export async function createPurchaseOrder(
   const processedItems = data.items.map((item) => {
     const unitRatePaise = rupeesToPaise(item.unitRateRupees);
     const totalPaise = unitRatePaise * item.quantityBags;
+    const sellingRatePaise = rupeesToPaise(item.sellingRateRupees ?? item.unitRateRupees);
+    const sellingTotalPaise = sellingRatePaise * item.quantityBags;
     return {
       productId: item.productId || null,
       productName: item.productName,
       customerId: item.customerId || null,
       customerName: item.customerName || null,
+      customerMobile: item.customerMobile || null,
       quantityBags: item.quantityBags,
       unitRatePaise,
+      sellingRatePaise,
       totalPaise,
+      sellingTotalPaise,
       allocatedLoadCostPaise: 0,
       effectiveCostPaise: unitRatePaise,
     };
@@ -192,9 +197,12 @@ export async function createPurchaseOrder(
     product_name: item.productName,
     customer_id: item.customerId,
     customer_name: item.customerName,
+    customer_mobile: item.customerMobile,
     quantity_bags: item.quantityBags,
     unit_rate_paise: item.unitRatePaise,
+    selling_rate_paise: item.sellingRatePaise,
     total_paise: item.totalPaise,
+    selling_total_paise: item.sellingTotalPaise,
     allocated_load_cost_paise: item.allocatedLoadCostPaise,
     effective_cost_paise: item.effectiveCostPaise,
   }));
@@ -252,5 +260,15 @@ export async function transitionPurchaseOrderStatus(
 
   if (error) {
     throw new Error(`Failed to transition order status: ${error.message}`);
+  }
+}
+
+export async function deletePurchaseOrder(orderId: string): Promise<void> {
+  await supabase.from('purchase_order_items').delete().eq('order_id', orderId);
+  await supabase.from('purchase_load_costs').delete().eq('order_id', orderId);
+  await supabase.from('purchase_order_status_history').delete().eq('order_id', orderId);
+  const { error } = await supabase.from('purchase_orders').delete().eq('id', orderId);
+  if (error) {
+    throw new Error(`Failed to delete purchase order: ${error.message}`);
   }
 }

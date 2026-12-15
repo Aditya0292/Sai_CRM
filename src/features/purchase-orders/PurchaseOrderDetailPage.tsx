@@ -11,6 +11,7 @@ import { isOwner } from '@/lib/permissions';
 import {
   fetchPurchaseOrderById,
   transitionPurchaseOrderStatus,
+  deletePurchaseOrder,
   type PurchaseOrderDetail,
 } from './api/purchaseOrderService';
 import {
@@ -19,13 +20,18 @@ import {
   EmptyState,
   StatusBadge,
   Dialog,
+  ConfirmDialog,
   Input,
+  useToast,
 } from '@/components/ui';
 import { formatPaise } from '@/lib/money';
 import type { PurchaseOrderStatus } from '@/lib/database.types';
 import {
-  generatePurchaseOrderPdf,
+  generateMahalaxmiPurchaseOrderPdf,
+  downloadPdfFile,
+  sharePdfOnWhatsApp,
   registerDocumentVersion,
+  FIRM_EN,
   type PurchaseOrderDocumentSnapshot,
 } from '@/lib/pdf';
 
@@ -34,6 +40,7 @@ export function PurchaseOrderDetailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { activeBusiness, activeRole } = useBusiness();
+  const { addToast } = useToast();
 
   const [order, setOrder] = useState<PurchaseOrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -41,21 +48,21 @@ export function PurchaseOrderDetailPage() {
   const [actionLoading, setActionLoading] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState(false);
 
   const hasOwnerAccess = isOwner(activeRole ?? undefined);
 
-  const handleDownloadPdf = async () => {
-    if (!order || !activeBusiness) return;
-
+  const buildPoSnapshot = (): PurchaseOrderDocumentSnapshot | null => {
+    if (!order || !activeBusiness) return null;
     const isGatePass = hideRates;
-    const snapshot: PurchaseOrderDocumentSnapshot = {
+    return {
       firm: {
-        name: activeBusiness.name,
-        tagline: 'Cattle Feed & Agribusiness Suppliers',
-        address: 'Main Market Yard, Sangamner',
-        phone: '9876543210',
-        gstin: '27AABCR1234F1Z5',
+        name: FIRM_EN.name,
+        tagline: FIRM_EN.tagline,
+        address: FIRM_EN.address,
+        phone: '+91 8767301752',
       },
       po: {
         id: order.id,
@@ -78,27 +85,34 @@ export function PurchaseOrderDetailPage() {
         product_name: item.product_name,
         unit: 'bag',
         quantity: item.quantity_bags,
-        customer_reference:
-          item.customer_name ||
-          (item.customer_id ? `Cust: ${item.customer_id.slice(0, 8)}` : null),
+        customer_reference: item.customer_name || null,
+        customer_name: item.customer_name || null,
+        customer_mobile: item.customer_mobile || null,
         unit_price_paise: isGatePass ? undefined : item.unit_rate_paise,
+        selling_rate_paise: isGatePass
+          ? undefined
+          : (item.selling_rate_paise ?? item.effective_cost_paise),
         total_paise: isGatePass ? undefined : item.total_paise,
+        selling_total_paise: isGatePass
+          ? undefined
+          : (item.selling_total_paise ??
+            (item.selling_rate_paise ?? item.unit_rate_paise) * item.quantity_bags),
       })),
       total_amount_paise: isGatePass ? null : order.total_amount_paise,
       notes: order.notes,
-      terms_and_conditions: [
-        'Delivery must match specified units and grades.',
-        'Payment settled according to agreed credit terms upon physical receipt verification.',
-      ],
-      notice: isGatePass
-        ? 'GATE PASS / DELIVERY CHALLAN - Issued for transport verification. Rates strictly omitted.'
-        : 'Official Purchase Order - Confidential commercial document.',
+      terms_and_conditions: [],
+      notice: 'Official Purchase Order',
       generated_at: new Date().toISOString(),
     };
+  };
+
+  const handleDownloadPdf = async () => {
+    const snapshot = buildPoSnapshot();
+    if (!snapshot || !order || !activeBusiness) return;
 
     setGeneratingPdf(true);
     try {
-      const { bytes, checksum } = await generatePurchaseOrderPdf(snapshot);
+      const { bytes, checksum } = await generateMahalaxmiPurchaseOrderPdf(snapshot);
 
       await registerDocumentVersion({
         businessId: activeBusiness.id,
@@ -112,13 +126,33 @@ export function PurchaseOrderDetailPage() {
         fileSizeBytes: bytes.byteLength,
       });
 
-      const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${order.order_number}${isGatePass ? '-GATE-PASS' : ''}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadPdfFile(bytes, `${order.order_number}${hideRates ? '-GATE-PASS' : ''}.pdf`);
+    } finally {
+      setGeneratingPdf(false);
+    }
+  };
+
+  const handleShareWhatsApp = async () => {
+    const snapshot = buildPoSnapshot();
+    if (!snapshot || !order) return;
+
+    setGeneratingPdf(true);
+    try {
+      const { bytes } = await generateMahalaxmiPurchaseOrderPdf(snapshot);
+      const itemLines = (order.items || [])
+        .map(
+          (it, idx) =>
+            `${idx + 1}. ${it.product_name} (${it.quantity_bags} bags)${it.customer_name ? ` - ${it.customer_name}` : ''}`,
+        )
+        .join('\n');
+      const msg = `Namaste ${order.supplier?.name ?? 'Supplier'},\nPurchase Order *${order.order_number}* (${order.order_date}) from *Shri Mahalaxmi Agro Agencies*:\n${itemLines}\nTotal Purchase Amount: ${formatPaise(order.total_amount_paise)}\n\nPlease find the attached PO PDF. Thank you!`;
+
+      await sharePdfOnWhatsApp({
+        phone: order.supplier?.phone,
+        message: msg,
+        pdfBytes: bytes,
+        filename: `${order.order_number}.pdf`,
+      });
     } finally {
       setGeneratingPdf(false);
     }
@@ -282,6 +316,19 @@ export function PurchaseOrderDetailPage() {
             loading={generatingPdf}
           >
             📄 {t('purchaseOrders.downloadPdf', 'Download PDF')}
+          </Button>
+          <Button
+            variant="primary"
+            className="bg-emerald-600 hover:bg-emerald-700"
+            onClick={() => {
+              void handleShareWhatsApp();
+            }}
+            disabled={generatingPdf}
+          >
+            💬 WhatsApp Supplier + PDF
+          </Button>
+          <Button variant="destructive" onClick={() => setDeleteDialogOpen(true)}>
+            🗑️ {t('common.delete')}
           </Button>
           <Button variant="secondary" onClick={() => window.print()}>
             🖨️ Print / Pass
@@ -463,6 +510,34 @@ export function PurchaseOrderDetailPage() {
           </div>
         </form>
       </Dialog>
+
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        onClose={() => setDeleteDialogOpen(false)}
+        onConfirm={() => {
+          void (async () => {
+            setDeleting(true);
+            try {
+              await deletePurchaseOrder(order.id);
+              addToast({ type: 'success', message: `Deleted PO ${order.order_number}` });
+              navigate('/purchase-orders', { replace: true });
+            } catch (err) {
+              addToast({
+                type: 'error',
+                message:
+                  err instanceof Error ? err.message : 'Failed to delete purchase order',
+              });
+            } finally {
+              setDeleting(false);
+            }
+          })();
+        }}
+        title="Delete Purchase Order"
+        description={`Permanently delete purchase order ${order.order_number}?`}
+        confirmLabel={t('common.delete')}
+        destructive
+        loading={deleting}
+      />
     </div>
   );
 }

@@ -7,8 +7,15 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useBusiness } from '@/app/providers/BusinessProvider';
 import { isOwner } from '@/lib/permissions';
-import { fetchPurchaseOrders } from './api/purchaseOrderService';
-import { Button, LoadingSpinner, EmptyState, StatusBadge } from '@/components/ui';
+import { fetchPurchaseOrders, deletePurchaseOrder } from './api/purchaseOrderService';
+import {
+  Button,
+  LoadingSpinner,
+  EmptyState,
+  StatusBadge,
+  ConfirmDialog,
+  useToast,
+} from '@/components/ui';
 import { formatPaise } from '@/lib/money';
 import type { PurchaseOrder, Supplier, PurchaseOrderStatus } from '@/lib/database.types';
 
@@ -16,10 +23,13 @@ export function PurchaseOrderListPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { activeBusiness, activeRole } = useBusiness();
+  const { addToast } = useToast();
 
   const [orders, setOrders] = useState<(PurchaseOrder & { supplier: Supplier })[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [deletingOrder, setDeletingOrder] = useState<PurchaseOrder | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const isCattleFeed = activeBusiness?.kind === 'cattle_feed';
   const hasOwnerAccess = isOwner(activeRole ?? undefined);
@@ -157,12 +167,21 @@ export function PurchaseOrderListPage() {
                     {formatPaise(po.total_load_cost_paise)}
                   </td>
                   <td className="whitespace-nowrap px-6 py-4 text-right">
-                    <Link
-                      to={`/purchase-orders/${po.id}`}
-                      className="text-primary-600 hover:text-primary-900 text-xs font-medium"
-                    >
-                      View
-                    </Link>
+                    <div className="inline-flex items-center gap-2">
+                      <Link
+                        to={`/purchase-orders/${po.id}`}
+                        className="text-primary-600 hover:text-primary-900 text-xs font-medium"
+                      >
+                        View
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingOrder(po)}
+                        className="text-xs font-medium text-red-600 hover:text-red-800"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -170,6 +189,39 @@ export function PurchaseOrderListPage() {
           </table>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deletingOrder)}
+        onClose={() => setDeletingOrder(null)}
+        onConfirm={() => {
+          if (!deletingOrder) return;
+          void (async () => {
+            setDeleting(true);
+            try {
+              await deletePurchaseOrder(deletingOrder.id);
+              addToast({
+                type: 'success',
+                message: `Deleted PO ${deletingOrder.order_number}`,
+              });
+              setDeletingOrder(null);
+              void loadData();
+            } catch (err) {
+              addToast({
+                type: 'error',
+                message:
+                  err instanceof Error ? err.message : 'Failed to delete purchase order',
+              });
+            } finally {
+              setDeleting(false);
+            }
+          })();
+        }}
+        title="Delete Purchase Order"
+        description={`Permanently delete purchase order ${deletingOrder?.order_number ?? ''}?`}
+        confirmLabel={t('common.delete')}
+        destructive
+        loading={deleting}
+      />
     </div>
   );
 }

@@ -2,7 +2,7 @@
  * CustomerFormDialog — Modal form to create or edit a customer.
  */
 
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, Input, Button } from '@/components/ui';
 import { createCustomer, updateCustomer } from './api/customerService';
@@ -32,6 +32,18 @@ export function CustomerFormDialog({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setName(customer?.name ?? '');
+      setPhone(customer?.display_phone ?? '');
+      setDob(customer?.date_of_birth ?? '');
+      setArea(customer?.area ?? '');
+      setNotes(customer?.notes ?? '');
+      setError(null);
+      setDuplicateWarning(null);
+    }
+  }, [open, customer]);
 
   const handleSubmit = async (e: FormEvent, confirmDistinct = false) => {
     e.preventDefault();

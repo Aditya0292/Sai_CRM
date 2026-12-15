@@ -43,6 +43,8 @@ export async function fetchCustomers(
 
     if (options?.isActive !== undefined) {
       query = query.eq('is_active', options.isActive);
+    } else {
+      query = query.eq('is_active', true);
     }
 
     if (options?.search) {
@@ -329,6 +331,29 @@ export async function updateCustomer(
     return {
       customer: null,
       error: err instanceof Error ? err.message : 'Failed to update customer',
+    };
+  }
+}
+
+export async function deleteCustomer(
+  customerId: string,
+): Promise<{ error: string | null }> {
+  try {
+    const { error } = await supabase.from('customers').delete().eq('id', customerId);
+    if (!error) {
+      return { error: null };
+    }
+    const { error: archiveErr } = await supabase
+      .from('customers')
+      .update({ is_active: false })
+      .eq('id', customerId);
+    if (archiveErr) {
+      return { error: archiveErr.message };
+    }
+    return { error: null };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : 'Failed to delete customer',
     };
   }
 }

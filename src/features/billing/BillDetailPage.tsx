@@ -6,14 +6,30 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useBusiness } from '@/app/providers/BusinessProvider';
-import { fetchBillById, cancelBill, type BillWithDetails } from './api/billingService';
-import { Button, StatusBadge, LoadingSpinner, Dialog, Input } from '@/components/ui';
+import {
+  fetchBillById,
+  cancelBill,
+  deleteBill,
+  type BillWithDetails,
+} from './api/billingService';
+import {
+  Button,
+  StatusBadge,
+  LoadingSpinner,
+  Dialog,
+  ConfirmDialog,
+  Input,
+  useToast,
+} from '@/components/ui';
 import { formatDate } from '@/lib/dates';
 import { formatPaise } from '@/lib/money';
 import {
-  generateBillPdf,
+  generateMahalaxmiBillPdf,
+  downloadPdfFile,
+  sharePdfOnWhatsApp,
   buildBillWhatsAppText,
   registerDocumentVersion,
+  FIRM_EN,
   type BillDocumentSnapshot,
 } from '@/lib/pdf';
 
@@ -22,15 +38,18 @@ export function BillDetailPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { activeBusiness } = useBusiness();
+  const { addToast } = useToast();
 
   const [bill, setBill] = useState<BillWithDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Cancellation state
+  // Cancellation & Delete state
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelling, setCancelling] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [generatingPdf, setGeneratingPdf] = useState(false);
 
@@ -45,10 +64,10 @@ export function BillDetailPage() {
 
     return {
       firm: {
-        name: activeBusiness.name,
-        tagline: 'Cattle Feed & Agribusiness Suppliers',
-        address: 'Main Market Yard, Sangamner',
-        phone: '9876543210',
+        name: FIRM_EN.name,
+        tagline: FIRM_EN.tagline,
+        address: FIRM_EN.address,
+        phone: '+91 8767301752',
         upi_id: 'rushiagro@upi',
       },
       bill: {
@@ -91,15 +110,14 @@ export function BillDetailPage() {
     };
   }, [bill, activeBusiness]);
 
-  const handleDownloadPdf = async () => {
+  const handleDownloadPdf = async (lang: 'en' | 'mr' = 'en') => {
     const snapshot = buildSnapshot();
     if (!snapshot || !activeBusiness) return;
 
     setGeneratingPdf(true);
     try {
-      const { bytes, checksum } = await generateBillPdf(snapshot);
+      const { bytes, checksum } = await generateMahalaxmiBillPdf(snapshot, lang);
 
-      // Audit document version in database
       await registerDocumentVersion({
         businessId: activeBusiness.id,
         documentType: snapshot.bill.is_revised ? 'revised_bill' : 'commercial_bill',
@@ -112,31 +130,35 @@ export function BillDetailPage() {
         fileSizeBytes: bytes.byteLength,
       });
 
-      // Browser download
-      const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${snapshot.bill.bill_number}${snapshot.bill.is_revised ? '-REVISED' : ''}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadPdfFile(
+        bytes,
+        `${snapshot.bill.bill_number}_${lang.toUpperCase()}${snapshot.bill.is_revised ? '-REVISED' : ''}.pdf`,
+      );
     } finally {
       setGeneratingPdf(false);
     }
   };
 
-  const handleShareWhatsApp = () => {
+  const handleShareWhatsApp = async (lang: 'en' | 'mr' = 'mr') => {
     const snapshot = buildSnapshot();
     if (!snapshot) return;
 
-    const text = buildBillWhatsAppText(snapshot);
-    const encodedText = encodeURIComponent(text);
-    const cleanPhone = snapshot.customer.display_phone.replace(/\D/g, '');
-    const phoneParam = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-    const whatsappUrl = `https://wa.me/${phoneParam}?text=${encodedText}`;
-
-    // Open WhatsApp in new tab
-    window.open(whatsappUrl, '_blank');
+    setGeneratingPdf(true);
+    try {
+      const { bytes } = await generateMahalaxmiBillPdf(snapshot, lang);
+      const text =
+        lang === 'mr'
+          ? `नमस्कार ${snapshot.customer.name} जी,\nश्री महालक्ष्मी ॲग्रो एजन्सीज कडून आपले विक्री बिल:\n• बिल क्र.: ${snapshot.bill.bill_number}\n• दिनांक: ${formatDate(snapshot.bill.bill_date)}\n• एकूण रक्कम: ${formatPaise(snapshot.totals.total_amount_paise)}\n• बाकी रक्कम: ${formatPaise(snapshot.totals.balance_due_paise)}\n\nकृपया सोबत जोडलेली PDF तपासावी. धन्यवाद!`
+          : buildBillWhatsAppText(snapshot);
+      await sharePdfOnWhatsApp({
+        phone: snapshot.customer.display_phone,
+        message: text,
+        pdfBytes: bytes,
+        filename: `${snapshot.bill.bill_number}_${lang.toUpperCase()}.pdf`,
+      });
+    } finally {
+      setGeneratingPdf(false);
+    }
   };
 
   const loadBill = useCallback(async () => {
@@ -221,28 +243,64 @@ export function BillDetailPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="secondary"
-            onClick={() => {
-              void handleDownloadPdf();
-            }}
+            size="sm"
+            onClick={() => void handleDownloadPdf('en')}
             loading={generatingPdf}
           >
-            📄 {t('bills.downloadPdf', 'Download PDF')}
+            📄 PDF (EN)
           </Button>
-          <Button variant="secondary" onClick={handleShareWhatsApp}>
-            📱 {t('bills.shareWhatsApp', 'WhatsApp')}
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void handleDownloadPdf('mr')}
+            loading={generatingPdf}
+          >
+            📄 PDF (मराठी)
           </Button>
-          <Button variant="secondary" onClick={() => window.print()}>
+          <Button
+            variant="primary"
+            size="sm"
+            className="bg-emerald-600 hover:bg-emerald-700"
+            onClick={() => void handleShareWhatsApp('mr')}
+            disabled={generatingPdf}
+          >
+            💬 WhatsApp (मराठी + PDF)
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => void handleShareWhatsApp('en')}
+            disabled={generatingPdf}
+          >
+            💬 WhatsApp (EN + PDF)
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => navigate(`/bills/${bill.id}/edit`)}
+          >
+            ✏️ {t('common.edit')}
+          </Button>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => setDeleteDialogOpen(true)}
+          >
+            🗑️ {t('common.delete')}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => window.print()}>
             🖨️ {t('bills.print', 'Print')}
           </Button>
-          <Button variant="secondary" onClick={() => navigate('/bills')}>
+          <Button variant="secondary" size="sm" onClick={() => navigate('/bills')}>
             ← {t('common.back')}
           </Button>
           {isOwner && bill.status !== 'cancelled' && (
             <Button
               variant="destructive"
+              size="sm"
               onClick={() => {
                 setCancelReason('');
                 setCancelDialogOpen(true);
@@ -437,6 +495,29 @@ export function BillDetailPage() {
           </div>
         </div>
       </Dialog>
+
+      <ConfirmDialog
+        open={deleteDialogOpen}
+        onClose={() => setDeleteDialogOpen(false)}
+        onConfirm={() => {
+          void (async () => {
+            setDeleting(true);
+            const { success, error: delErr } = await deleteBill(bill.id);
+            setDeleting(false);
+            if (!success || delErr) {
+              addToast({ type: 'error', message: delErr ?? 'Failed to delete bill' });
+            } else {
+              addToast({ type: 'success', message: `Deleted bill ${bill.bill_number}` });
+              navigate('/bills', { replace: true });
+            }
+          })();
+        }}
+        title="Delete Bill"
+        description={`Permanently delete bill ${bill.bill_number}? Its line items and ledger debit will also be removed.`}
+        confirmLabel={t('common.delete')}
+        destructive
+        loading={deleting}
+      />
     </div>
   );
 }
