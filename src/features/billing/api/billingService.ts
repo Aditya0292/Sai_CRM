@@ -419,6 +419,7 @@ export async function deleteBill(
   billId: string,
 ): Promise<{ success: boolean; error: string | null }> {
   try {
+    await supabase.from('customer_payment_allocations').delete().eq('bill_id', billId);
     await supabase.from('sale_cost_snapshots').delete().eq('bill_id', billId);
     await supabase.from('bill_revisions').delete().eq('bill_id', billId);
     await supabase.from('bill_items').delete().eq('bill_id', billId);

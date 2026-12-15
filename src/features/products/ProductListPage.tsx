@@ -45,7 +45,7 @@ export function ProductListPage() {
       return;
     }
     setLoading(true);
-    const { data } = await fetchProducts(activeBusiness.id);
+    const { data } = await fetchProducts(activeBusiness.id, true);
     setProducts(data);
     setLoading(false);
   }, [activeBusiness, isCattleFeed]);

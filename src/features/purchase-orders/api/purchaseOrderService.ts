@@ -264,6 +264,7 @@ export async function transitionPurchaseOrderStatus(
 }
 
 export async function deletePurchaseOrder(orderId: string): Promise<void> {
+  await supabase.from('supplier_ledger_entries').delete().eq('reference_id', orderId);
   await supabase.from('purchase_order_items').delete().eq('order_id', orderId);
   await supabase.from('purchase_load_costs').delete().eq('order_id', orderId);
   await supabase.from('purchase_order_status_history').delete().eq('order_id', orderId);
