@@ -84,19 +84,23 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
           .select('*')
           .in('id', businessIds);
 
-        const bizs = (businessData ?? []) as Business[];
+        const allBizs = (businessData ?? []) as Business[];
+        // Single-business mode: keep Cattle Feed only (PVC section removed)
+        const cattleFeedBizs = allBizs.filter((b) => b.kind === 'cattle_feed');
+        const bizs = cattleFeedBizs.length > 0 ? cattleFeedBizs : allBizs.slice(0, 1);
         setBusinesses(bizs);
 
-        // Restore or default active business
-        let savedId: string | null = null;
+        const targetBiz = bizs[0] ?? null;
+        setActiveBusinessState(targetBiz);
         try {
-          savedId = localStorage.getItem(ACTIVE_BUSINESS_KEY);
+          if (targetBiz) {
+            localStorage.setItem(ACTIVE_BUSINESS_KEY, targetBiz.id);
+          } else {
+            localStorage.removeItem(ACTIVE_BUSINESS_KEY);
+          }
         } catch {
           // Storage unavailable
         }
-
-        const targetBiz = bizs.find((b) => b.id === savedId) ?? bizs[0] ?? null;
-        setActiveBusinessState(targetBiz);
 
         if (targetBiz) {
           const mem = mems.find((m) => m.business_id === targetBiz.id) ?? null;

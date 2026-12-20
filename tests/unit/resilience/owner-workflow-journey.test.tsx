@@ -443,37 +443,16 @@ describe('Rushikesh / Rushi (Owner) End-to-End Daily Workflow', () => {
       expect(screen.getAllByText(/Reports/i).length).toBeGreaterThanOrEqual(2);
     });
 
-    // Step 6: Switch Business from Rushi Cattle Feed to Rushi PVC Pipes
-    const switchBtn = screen.getByRole('button', { name: /Switch business/i });
-    fireEvent.click(switchBtn);
-    const pvcOption = await screen.findByText('Rushi PVC Pipes');
-    fireEvent.click(pvcOption);
+    // Step 6: Verify single-business Cattle Feed mode (PVC section removed)
+    expect(
+      screen.queryByRole('button', { name: /Switch business/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Rushi PVC Pipes')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /PVC Catalogue|Item Search/i }),
+    ).not.toBeInTheDocument();
 
-    // Cattle Feed links must disappear from sidebar when PVC is active
-    await waitFor(() => {
-      expect(screen.queryByRole('link', { name: /^Bills/i })).not.toBeInTheDocument();
-      expect(screen.queryByRole('link', { name: /^Payments/i })).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole('link', { name: /Delivery Trips/i }),
-      ).not.toBeInTheDocument();
-    });
-
-    // Step 7: Browse PVC Catalogue
-    fireEvent.click(
-      screen.getAllByRole('link', { name: /PVC Catalogue|Item Search/i })[0]!,
-    );
-    await waitFor(() => {
-      expect(screen.getByText('Finolex UPVC Pipe 50mm')).toBeInTheDocument();
-    });
-
-    // Step 8: Verify PVC Dashboard is strictly separated (no Cattle Feed metrics)
-    fireEvent.click(screen.getAllByRole('link', { name: /Dashboard/i })[0]!);
-    await waitFor(() => {
-      expect(screen.getByText(/PVC & Pipes Workspace/i)).toBeInTheDocument();
-    });
-    expect(screen.queryByText(/Total Outstanding/i)).not.toBeInTheDocument();
-
-    // Step 9: Open Settings
+    // Step 7: Open Settings
     fireEvent.click(screen.getAllByRole('link', { name: /Settings/i })[0]!);
     await waitFor(() => {
       expect(

@@ -5,7 +5,6 @@
 
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/app/providers/AuthProvider';
-import { useBusiness } from '@/app/providers/BusinessProvider';
 import { BusinessSelector } from './BusinessSelector';
 import { LanguageSelector } from './LanguageSelector';
 import { UserMenu } from './UserMenu';
@@ -19,9 +18,6 @@ export interface TopBarProps {
 export function TopBar({ onOpenMobileMenu }: TopBarProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { activeBusiness } = useBusiness();
-  const isPvc = activeBusiness?.kind === 'pvc';
-
   const userName =
     (user?.user_metadata?.full_name as string | undefined) ||
     user?.email?.split('@')[0] ||
@@ -31,8 +27,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
     <header
       role="banner"
       className={clsx(
-        'sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b-2 bg-white/95 px-4 backdrop-blur transition-colors md:px-6',
-        isPvc ? 'border-cyan-400/70' : 'border-emerald-400/70',
+        'sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b-2 border-emerald-400/70 bg-white/95 px-4 backdrop-blur transition-colors md:px-6',
       )}
     >
       {/* Left: Mobile hamburger + greeting */}
@@ -65,13 +60,8 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           <h1 className="text-sm font-semibold text-slate-800">
             {t('shell.greeting', { name: userName })}
           </h1>
-          <span
-            className={clsx(
-              'rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
-              isPvc ? 'bg-cyan-100 text-cyan-800' : 'bg-emerald-100 text-emerald-800',
-            )}
-          >
-            {isPvc ? '🔧 PVC & Pipes' : '🌾 Cattle Feed'}
+          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+            🌾 Cattle Feed
           </span>
         </div>
       </div>

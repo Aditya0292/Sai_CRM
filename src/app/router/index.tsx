@@ -31,15 +31,11 @@ import { SupplierAccountPage } from '@/features/supplier-accounts';
 import { PurchaseHistoryPage } from '@/features/purchase-history';
 import { ExpenseListPage } from '@/features/expenses';
 import { ProfitDashboardPage } from '@/features/profitability';
-import { PosterGeneratorPage } from '@/features/posters';
 import { RemindersPage } from '@/features/reminders';
 import { MessagingHubPage } from '@/features/messaging';
 import { MaterialAlertsPage } from '@/features/material-alerts';
 import { DeliveryTripsPage } from '@/features/delivery-trips';
 import { CampaignListPage, CreateCampaignPage } from '@/features/broadcasts';
-import { PvcCataloguePage } from '@/features/pvc-catalogue';
-import { BrandDirectoryPage } from '@/features/brands';
-import { DigitalCardEditorPage, PublicDigitalCardPage } from '@/features/digital-cards';
 import { ReportsPage } from '@/features/reports';
 import { BackupManagerPage } from '@/features/backups';
 import { AuditLogPage } from '@/features/audit';
@@ -76,7 +72,7 @@ export const router = createBrowserRouter([
   },
   {
     path: '/card/:slug',
-    element: <PublicDigitalCardPage />,
+    element: <Navigate to="/" replace />,
   },
 
   // Protected application routes wrapped in AppShell
@@ -290,43 +286,23 @@ export const router = createBrowserRouter([
   },
   {
     path: '/item-search',
-    element: (
-      <ShellWrapper>
-        <PvcCataloguePage />
-      </ShellWrapper>
-    ),
+    element: <Navigate to="/" replace />,
   },
   {
     path: '/pvc-catalogue',
-    element: (
-      <ShellWrapper>
-        <PvcCataloguePage />
-      </ShellWrapper>
-    ),
+    element: <Navigate to="/" replace />,
   },
   {
     path: '/posters',
-    element: (
-      <ShellWrapper>
-        <PosterGeneratorPage />
-      </ShellWrapper>
-    ),
+    element: <Navigate to="/" replace />,
   },
   {
     path: '/digital-cards',
-    element: (
-      <ShellWrapper>
-        <DigitalCardEditorPage />
-      </ShellWrapper>
-    ),
+    element: <Navigate to="/" replace />,
   },
   {
     path: '/brands',
-    element: (
-      <ShellWrapper>
-        <BrandDirectoryPage />
-      </ShellWrapper>
-    ),
+    element: <Navigate to="/" replace />,
   },
   {
     path: '/delivery-trips',

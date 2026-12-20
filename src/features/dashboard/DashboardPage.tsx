@@ -37,7 +37,7 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const isPvc = activeBusiness?.kind === 'pvc';
+  const isPvc = false;
 
   const loadMetrics = useCallback(async () => {
     setLoading(true);
@@ -344,7 +344,7 @@ export function DashboardPage() {
         {/* Left 2 Cols: Financial & Delivery Highlights */}
         <div className="space-y-6 lg:col-span-2">
           {/* Quick Shortcuts (Business-Aware) */}
-          {activeBusiness?.kind === 'pvc' ? (
+          {isPvc ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <button
                 type="button"

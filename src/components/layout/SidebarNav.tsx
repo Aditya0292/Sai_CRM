@@ -146,20 +146,6 @@ export function SidebarNav() {
       ],
     },
     {
-      titleKey: 'nav.pvcMarketing',
-      items: [
-        { to: '/item-search', labelKey: 'nav.itemSearch', icon: '🔍', pvcOnly: true },
-        { to: '/posters', labelKey: 'nav.posters', icon: '🎨', pvcOnly: true },
-        {
-          to: '/digital-cards',
-          labelKey: 'nav.digitalCards',
-          icon: '📇',
-          pvcOnly: true,
-        },
-        { to: '/brands', labelKey: 'nav.brands', icon: '✨', pvcOnly: true },
-      ],
-    },
-    {
       titleKey: 'nav.reports',
       items: [
         {

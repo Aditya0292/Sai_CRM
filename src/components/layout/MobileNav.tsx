@@ -89,10 +89,6 @@ export function MobileNav() {
       ownerOnly: true,
       cattleFeedOnly: true,
     },
-    { to: '/item-search', labelKey: 'nav.itemSearch', icon: '🔍', pvcOnly: true },
-    { to: '/posters', labelKey: 'nav.posters', icon: '🎨', pvcOnly: true },
-    { to: '/digital-cards', labelKey: 'nav.digitalCards', icon: '📇', pvcOnly: true },
-    { to: '/brands', labelKey: 'nav.brands', icon: '✨', pvcOnly: true },
     {
       to: '/delivery-trips',
       labelKey: 'nav.deliveryTrips',

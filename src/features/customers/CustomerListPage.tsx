@@ -23,7 +23,6 @@ import {
   useToast,
 } from '@/components/ui';
 import { CustomerFormDialog } from './CustomerFormDialog';
-import { PvcQuickAddDialog } from './PvcQuickAddDialog';
 import type { DuplicateReview } from '@/lib/database.types';
 
 export function CustomerListPage() {
@@ -42,7 +41,6 @@ export function CustomerListPage() {
   const [editingCustomer, setEditingCustomer] = useState<CustomerWithMeta | null>(null);
   const [deletingCustomer, setDeletingCustomer] = useState<CustomerWithMeta | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [pvcQuickAddOpen, setPvcQuickAddOpen] = useState(false);
   const latestReqRef = useRef(0);
 
   const handleConfirmDelete = async () => {
@@ -112,16 +110,6 @@ export function CustomerListPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {activeBusiness?.kind === 'pvc' && (
-            <Button
-              variant="secondary"
-              onClick={() => setPvcQuickAddOpen(true)}
-              className="border-cyan-500 bg-cyan-50 text-cyan-800 hover:bg-cyan-100"
-            >
-              ⚡ {t('customers.pvcQuickAdd')}
-            </Button>
-          )}
-
           <Button variant="primary" onClick={() => setAddDialogOpen(true)}>
             + {t('customers.addCustomer')}
           </Button>
@@ -346,16 +334,6 @@ export function CustomerListPage() {
         destructive
         loading={deleting}
       />
-
-      {/* PVC Quick-Add Dialog */}
-      {activeBusiness && (
-        <PvcQuickAddDialog
-          open={pvcQuickAddOpen}
-          onClose={() => setPvcQuickAddOpen(false)}
-          businessId={activeBusiness.id}
-          onSaved={() => void loadCustomers()}
-        />
-      )}
     </div>
   );
 }
