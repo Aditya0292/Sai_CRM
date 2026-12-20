@@ -24,7 +24,7 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
   return (
     <header
       role="banner"
-      className="sticky top-0 z-20 flex min-h-16 w-full items-center justify-between gap-2 border-b border-workspace-line bg-workspace-canvas px-3 sm:px-5 lg:px-7"
+      className="workspace-header sticky top-0 z-20 flex min-h-16 w-full items-center justify-between gap-2 border-b border-workspace-line bg-workspace-canvas px-3 sm:px-5 lg:px-7"
     >
       {/* Left: Mobile hamburger + greeting */}
       <div className="flex min-w-0 items-center gap-2">

@@ -173,9 +173,7 @@ export function RemindersPage() {
       {/* Header and Summary */}
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="workspace-title">
-            {t('reminders.title', 'Payment Reminders')}
-          </h1>
+          <h1 className="workspace-title">{t('reminders.title', 'Payment Reminders')}</h1>
           <p className="mt-1 text-sm text-slate-600">
             {t(
               'reminders.subtitle',

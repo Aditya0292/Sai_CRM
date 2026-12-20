@@ -65,7 +65,7 @@ export function AppShell({ children }: AppShellProps) {
             open
             onClose={() => setMobileMenuOpen(false)}
             title={t('nav.more')}
-            className="mx-auto my-auto w-[calc(100%-2rem)] max-w-sm md:hidden"
+            className="workspace-menu-sheet md:hidden"
           >
             <SidebarNav inDrawer onNavigate={() => setMobileMenuOpen(false)} />
           </Dialog>
@@ -85,7 +85,7 @@ export function AppShell({ children }: AppShellProps) {
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <MobileNav />
+      <MobileNav menuOpen={mobileMenuOpen} onOpenMenu={() => setMobileMenuOpen(true)} />
     </div>
   );
 }

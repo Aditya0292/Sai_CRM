@@ -108,9 +108,7 @@ export function SupplierAccountPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="workspace-title">
-            {t('supplierLedger.title')}
-          </h1>
+          <h1 className="workspace-title">{t('supplierLedger.title')}</h1>
           <p className="text-sm text-gray-500">{t('supplierLedger.paymentNotice')}</p>
         </div>
 
@@ -195,51 +193,51 @@ export function SupplierAccountPage() {
             </div>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200 text-sm">
-              <thead className="bg-gray-50 text-left text-xs uppercase tracking-wider text-gray-500">
-                <tr>
-                  <th className="px-6 py-3">Date</th>
-                  <th className="px-6 py-3">Type</th>
-                  <th className="px-6 py-3">Particulars / Description</th>
-                  <th className="px-6 py-3 text-right">Purchases (Payable)</th>
-                  <th className="px-6 py-3 text-right">Payments (Paid)</th>
-                  <th className="px-6 py-3 text-right">Payable Balance</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200 bg-white">
-                {statement.entries.length === 0 ? (
+                <thead className="bg-gray-50 text-left text-xs uppercase tracking-wider text-gray-500">
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
-                      {t('supplierLedger.noEntries')}
-                    </td>
+                    <th className="px-6 py-3">Date</th>
+                    <th className="px-6 py-3">Type</th>
+                    <th className="px-6 py-3">Particulars / Description</th>
+                    <th className="px-6 py-3 text-right">Purchases (Payable)</th>
+                    <th className="px-6 py-3 text-right">Payments (Paid)</th>
+                    <th className="px-6 py-3 text-right">Payable Balance</th>
                   </tr>
-                ) : (
-                  statement.entries.map((entry) => (
-                    <tr key={entry.id} className="hover:bg-gray-50">
-                      <td className="whitespace-nowrap px-6 py-4 text-gray-500">
-                        {new Date(entry.entry_date).toLocaleDateString('en-IN')}
-                      </td>
-                      <td className="whitespace-nowrap px-6 py-4">
-                        <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium uppercase text-gray-700">
-                          {entry.entry_type}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 font-medium text-gray-900">
-                        {entry.description}
-                      </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-right font-medium text-gray-900">
-                        {entry.credit_paise > 0 ? formatPaise(entry.credit_paise) : '—'}
-                      </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-right font-medium text-emerald-600">
-                        {entry.debit_paise > 0 ? formatPaise(entry.debit_paise) : '—'}
-                      </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-right font-mono font-bold text-gray-900">
-                        {formatPaise(entry.running_balance_paise ?? 0)}
+                </thead>
+                <tbody className="divide-y divide-gray-200 bg-white">
+                  {statement.entries.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
+                        {t('supplierLedger.noEntries')}
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : (
+                    statement.entries.map((entry) => (
+                      <tr key={entry.id} className="hover:bg-gray-50">
+                        <td className="whitespace-nowrap px-6 py-4 text-gray-500">
+                          {new Date(entry.entry_date).toLocaleDateString('en-IN')}
+                        </td>
+                        <td className="whitespace-nowrap px-6 py-4">
+                          <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium uppercase text-gray-700">
+                            {entry.entry_type}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 font-medium text-gray-900">
+                          {entry.description}
+                        </td>
+                        <td className="whitespace-nowrap px-6 py-4 text-right font-medium text-gray-900">
+                          {entry.credit_paise > 0 ? formatPaise(entry.credit_paise) : '—'}
+                        </td>
+                        <td className="whitespace-nowrap px-6 py-4 text-right font-medium text-emerald-600">
+                          {entry.debit_paise > 0 ? formatPaise(entry.debit_paise) : '—'}
+                        </td>
+                        <td className="whitespace-nowrap px-6 py-4 text-right font-mono font-bold text-gray-900">
+                          {formatPaise(entry.running_balance_paise ?? 0)}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

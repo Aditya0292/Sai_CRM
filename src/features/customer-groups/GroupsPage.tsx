@@ -108,9 +108,7 @@ export function GroupsPage() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="workspace-title">
-          {t('customerGroups.title')}
-        </h1>
+        <h1 className="workspace-title">{t('customerGroups.title')}</h1>
         <p className="text-sm text-slate-500">
           {activeBusiness?.name} · Organize customers into targeted segments and labels
         </p>

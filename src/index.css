@@ -32,7 +32,7 @@
     --radius-full: 9999px;
 
     /* Focus ring — accessible visible focus */
-    --focus-ring: 0 0 0 2px #fff, 0 0 0 4px #3b82f6;
+    --focus-ring: 0 0 0 2px #fff, 0 0 0 4px var(--workspace-accent);
 
     /* Transitions */
     --transition-fast: 150ms ease;
@@ -83,12 +83,24 @@
     @apply break-words text-2xl font-semibold leading-tight tracking-tight text-workspace-ink sm:text-3xl;
   }
 
-  .workspace-content {
-    padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
+  .public-workspace {
+    padding: max(1rem, env(safe-area-inset-top, 0px))
+      max(1rem, env(safe-area-inset-right, 0px))
+      max(1rem, env(safe-area-inset-bottom, 0px))
+      max(1rem, env(safe-area-inset-left, 0px));
   }
 
-  .workspace-content main {
-    min-inline-size: 0;
+  dialog.workspace-menu-sheet {
+    @apply m-0 mt-auto w-full max-w-none rounded-b-none rounded-t-[1.5rem];
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .workspace-header {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .workspace-content {
+    padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
   }
 
   .workspace-content table {

@@ -263,9 +263,7 @@ export function PurchaseOrderDetailPage() {
           <Button variant="secondary" onClick={() => navigate('/purchase-orders')}>
             ← Back
           </Button>
-          <h1 className="workspace-title">
-            {order.order_number}
-          </h1>
+          <h1 className="workspace-title">{order.order_number}</h1>
           <StatusBadge status={mapStatusType(order.status)} />
         </div>
 
@@ -380,47 +378,49 @@ export function PurchaseOrderDetailPage() {
           </h2>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200 text-sm">
-            <thead className="bg-gray-50 text-left text-xs text-gray-500">
-              <tr>
-                <th className="px-4 py-2">Item Description</th>
-                <th className="px-4 py-2">Customer Link</th>
-                <th className="px-4 py-2 text-right">Bags</th>
-                {!hideRates && (
-                  <>
-                    <th className="px-4 py-2 text-right">Base Rate</th>
-                    <th className="px-4 py-2 text-right">Effective Rate</th>
-                    <th className="px-4 py-2 text-right">Total</th>
-                  </>
-                )}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {order.items.map((item) => (
-                <tr key={item.id}>
-                  <td className="px-4 py-3 font-medium text-gray-900">
-                    {item.product_name}
-                  </td>
-                  <td className="px-4 py-3 text-gray-500">{item.customer_name ?? '—'}</td>
-                  <td className="px-4 py-3 text-right font-medium text-gray-900">
-                    {item.quantity_bags}
-                  </td>
+              <thead className="bg-gray-50 text-left text-xs text-gray-500">
+                <tr>
+                  <th className="px-4 py-2">Item Description</th>
+                  <th className="px-4 py-2">Customer Link</th>
+                  <th className="px-4 py-2 text-right">Bags</th>
                   {!hideRates && (
                     <>
-                      <td className="px-4 py-3 text-right text-gray-600">
-                        {formatPaise(item.unit_rate_paise)}
-                      </td>
-                      <td className="text-primary-700 px-4 py-3 text-right font-medium">
-                        {formatPaise(item.effective_cost_paise)}
-                      </td>
-                      <td className="px-4 py-3 text-right font-semibold text-gray-900">
-                        {formatPaise(item.total_paise)}
-                      </td>
+                      <th className="px-4 py-2 text-right">Base Rate</th>
+                      <th className="px-4 py-2 text-right">Effective Rate</th>
+                      <th className="px-4 py-2 text-right">Total</th>
                     </>
                   )}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {order.items.map((item) => (
+                  <tr key={item.id}>
+                    <td className="px-4 py-3 font-medium text-gray-900">
+                      {item.product_name}
+                    </td>
+                    <td className="px-4 py-3 text-gray-500">
+                      {item.customer_name ?? '—'}
+                    </td>
+                    <td className="px-4 py-3 text-right font-medium text-gray-900">
+                      {item.quantity_bags}
+                    </td>
+                    {!hideRates && (
+                      <>
+                        <td className="px-4 py-3 text-right text-gray-600">
+                          {formatPaise(item.unit_rate_paise)}
+                        </td>
+                        <td className="text-primary-700 px-4 py-3 text-right font-medium">
+                          {formatPaise(item.effective_cost_paise)}
+                        </td>
+                        <td className="px-4 py-3 text-right font-semibold text-gray-900">
+                          {formatPaise(item.total_paise)}
+                        </td>
+                      </>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
 

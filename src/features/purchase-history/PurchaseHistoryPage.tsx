@@ -102,9 +102,7 @@ export function PurchaseHistoryPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="workspace-title">
-          {t('purchaseHistory.title')}
-        </h1>
+        <h1 className="workspace-title">{t('purchaseHistory.title')}</h1>
         <p className="text-sm text-gray-500">{t('purchaseHistory.subtitle')}</p>
       </div>
 

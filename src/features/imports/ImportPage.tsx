@@ -101,9 +101,7 @@ export function ImportPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="workspace-title">
-          {t('imports.title')}
-        </h1>
+        <h1 className="workspace-title">{t('imports.title')}</h1>
         <p className="text-sm text-slate-500">
           {activeBusiness?.name} · Import customers with opening dues under immutable
           provenance tags
@@ -206,78 +204,80 @@ Ganesh Shinde,9823456789,1990-08-25,Shivaji Nagar,0,pvc`}
           <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm text-slate-600">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-                <tr>
-                  <th scope="col" className="px-4 py-3">
-                    Row
-                  </th>
-                  <th scope="col" className="px-4 py-3">
-                    Status
-                  </th>
-                  <th scope="col" className="px-4 py-3">
-                    Name
-                  </th>
-                  <th scope="col" className="px-4 py-3">
-                    Phone
-                  </th>
-                  <th scope="col" className="px-4 py-3">
-                    Balance
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-right">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {preview.rows.map((row) => (
-                  <tr
-                    key={row.rowIndex}
-                    className={
-                      !row.isValid
-                        ? 'bg-red-50/50'
-                        : row.isDuplicate
-                          ? 'bg-amber-50/40'
-                          : undefined
-                    }
-                  >
-                    <td className="px-4 py-3 font-mono text-slate-400">
-                      #{row.rowIndex}
-                    </td>
-                    <td className="px-4 py-3 font-medium">
-                      {!row.isValid ? (
-                        <span className="text-red-700">
-                          ❌ Error: {row.validationError}
-                        </span>
-                      ) : row.isDuplicate ? (
-                        <span className="text-amber-700">
-                          ⚠️ Duplicate ({row.duplicateCustomerName})
-                        </span>
-                      ) : (
-                        <span className="text-green-700">✓ Valid</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 font-semibold text-slate-900">{row.name}</td>
-                    <td className="px-4 py-3 font-mono">{row.phone}</td>
-                    <td className="px-4 py-3 font-medium">
-                      {row.openingBalanceRupees > 0
-                        ? `₹${row.openingBalanceRupees.toFixed(2)}`
-                        : '—'}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      {row.isValid && (
-                        <Button
-                          variant={row.action === 'import' ? 'primary' : 'secondary'}
-                          size="sm"
-                          onClick={() => handleToggleRowAction(row.rowIndex)}
-                        >
-                          {row.action === 'import' ? 'Import' : 'Skip'}
-                        </Button>
-                      )}
-                    </td>
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                  <tr>
+                    <th scope="col" className="px-4 py-3">
+                      Row
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Status
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Name
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Phone
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Balance
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-right">
+                      Action
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-xs">
+                  {preview.rows.map((row) => (
+                    <tr
+                      key={row.rowIndex}
+                      className={
+                        !row.isValid
+                          ? 'bg-red-50/50'
+                          : row.isDuplicate
+                            ? 'bg-amber-50/40'
+                            : undefined
+                      }
+                    >
+                      <td className="px-4 py-3 font-mono text-slate-400">
+                        #{row.rowIndex}
+                      </td>
+                      <td className="px-4 py-3 font-medium">
+                        {!row.isValid ? (
+                          <span className="text-red-700">
+                            ❌ Error: {row.validationError}
+                          </span>
+                        ) : row.isDuplicate ? (
+                          <span className="text-amber-700">
+                            ⚠️ Duplicate ({row.duplicateCustomerName})
+                          </span>
+                        ) : (
+                          <span className="text-green-700">✓ Valid</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 font-semibold text-slate-900">
+                        {row.name}
+                      </td>
+                      <td className="px-4 py-3 font-mono">{row.phone}</td>
+                      <td className="px-4 py-3 font-medium">
+                        {row.openingBalanceRupees > 0
+                          ? `₹${row.openingBalanceRupees.toFixed(2)}`
+                          : '—'}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {row.isValid && (
+                          <Button
+                            variant={row.action === 'import' ? 'primary' : 'secondary'}
+                            size="sm"
+                            onClick={() => handleToggleRowAction(row.rowIndex)}
+                          >
+                            {row.action === 'import' ? 'Import' : 'Skip'}
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

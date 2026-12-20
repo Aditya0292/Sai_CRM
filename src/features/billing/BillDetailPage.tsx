@@ -223,9 +223,7 @@ export function BillDetailPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="workspace-title">
-              {bill.bill_number}
-            </h1>
+            <h1 className="workspace-title">{bill.bill_number}</h1>
             <StatusBadge
               status={
                 bill.status === 'paid'
@@ -391,71 +389,74 @@ export function BillDetailPage() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm text-slate-600">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-            <tr>
-              <th className="px-6 py-3">#</th>
-              <th className="px-6 py-3">{t('products.productName')}</th>
-              <th className="px-6 py-3">{t('products.unit')}</th>
-              <th className="px-6 py-3 text-right">Quantity</th>
-              <th className="px-6 py-3 text-right">Rate</th>
-              <th className="px-6 py-3 text-right">Total</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {(bill.items || []).map((item, idx) => (
-              <tr key={item.id} className="hover:bg-slate-50">
-                <td className="px-6 py-4 text-slate-400">{idx + 1}</td>
-                <td className="px-6 py-4 font-medium text-slate-900">
-                  {item.product_name_snapshot}
-                </td>
-                <td className="px-6 py-4 capitalize text-slate-600">
-                  {item.unit_snapshot}
-                </td>
-                <td className="px-6 py-4 text-right font-medium">{item.quantity}</td>
-                <td className="px-6 py-4 text-right font-mono">
-                  {formatPaise(item.unit_price_paise)}
-                </td>
-                <td className="px-6 py-4 text-right font-bold text-slate-900">
-                  {formatPaise(item.total_paise)}
-                </td>
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+              <tr>
+                <th className="px-6 py-3">#</th>
+                <th className="px-6 py-3">{t('products.productName')}</th>
+                <th className="px-6 py-3">{t('products.unit')}</th>
+                <th className="px-6 py-3 text-right">Quantity</th>
+                <th className="px-6 py-3 text-right">Rate</th>
+                <th className="px-6 py-3 text-right">Total</th>
               </tr>
-            ))}
-          </tbody>
-          <tfoot className="border-t-2 border-slate-200 bg-slate-50 text-sm">
-            <tr>
-              <td colSpan={5} className="px-6 py-2 text-right font-medium text-slate-600">
-                {t('bills.subtotal')}:
-              </td>
-              <td className="px-6 py-2 text-right font-semibold text-slate-900">
-                {formatPaise(bill.subtotal_paise)}
-              </td>
-            </tr>
-            {bill.discount_paise > 0 && (
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {(bill.items || []).map((item, idx) => (
+                <tr key={item.id} className="hover:bg-slate-50">
+                  <td className="px-6 py-4 text-slate-400">{idx + 1}</td>
+                  <td className="px-6 py-4 font-medium text-slate-900">
+                    {item.product_name_snapshot}
+                  </td>
+                  <td className="px-6 py-4 capitalize text-slate-600">
+                    {item.unit_snapshot}
+                  </td>
+                  <td className="px-6 py-4 text-right font-medium">{item.quantity}</td>
+                  <td className="px-6 py-4 text-right font-mono">
+                    {formatPaise(item.unit_price_paise)}
+                  </td>
+                  <td className="px-6 py-4 text-right font-bold text-slate-900">
+                    {formatPaise(item.total_paise)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot className="border-t-2 border-slate-200 bg-slate-50 text-sm">
               <tr>
                 <td
                   colSpan={5}
                   className="px-6 py-2 text-right font-medium text-slate-600"
                 >
-                  {t('bills.discount')}:
+                  {t('bills.subtotal')}:
                 </td>
-                <td className="px-6 py-2 text-right font-semibold text-emerald-700">
-                  - {formatPaise(bill.discount_paise)}
+                <td className="px-6 py-2 text-right font-semibold text-slate-900">
+                  {formatPaise(bill.subtotal_paise)}
                 </td>
               </tr>
-            )}
-            <tr className="border-t border-slate-200">
-              <td
-                colSpan={5}
-                className="px-6 py-3 text-right text-base font-bold text-slate-900"
-              >
-                {t('bills.totalAmount')}:
-              </td>
-              <td className="px-6 py-3 text-right text-base font-bold text-slate-900">
-                {formatPaise(bill.total_amount_paise)}
-              </td>
-            </tr>
-          </tfoot>
-        </table>
+              {bill.discount_paise > 0 && (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="px-6 py-2 text-right font-medium text-slate-600"
+                  >
+                    {t('bills.discount')}:
+                  </td>
+                  <td className="px-6 py-2 text-right font-semibold text-emerald-700">
+                    - {formatPaise(bill.discount_paise)}
+                  </td>
+                </tr>
+              )}
+              <tr className="border-t border-slate-200">
+                <td
+                  colSpan={5}
+                  className="px-6 py-3 text-right text-base font-bold text-slate-900"
+                >
+                  {t('bills.totalAmount')}:
+                </td>
+                <td className="px-6 py-3 text-right text-base font-bold text-slate-900">
+                  {formatPaise(bill.total_amount_paise)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
       </div>
 

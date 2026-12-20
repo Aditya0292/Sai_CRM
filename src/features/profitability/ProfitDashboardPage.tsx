@@ -118,9 +118,7 @@ export function ProfitDashboardPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="workspace-title">
-            {t('profitability.title')}
-          </h1>
+          <h1 className="workspace-title">{t('profitability.title')}</h1>
           <p className="text-sm text-gray-500">{t('profitability.subtitle')}</p>
         </div>
 
@@ -231,57 +229,59 @@ export function ProfitDashboardPage() {
             </div>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200 text-sm">
-              <thead className="bg-gray-50 text-left text-xs uppercase tracking-wider text-gray-500">
-                <tr>
-                  <th className="px-6 py-3">{t('profitability.productName')}</th>
-                  <th className="px-6 py-3 text-right">
-                    {t('profitability.quantitySold')}
-                  </th>
-                  <th className="px-6 py-3 text-right">
-                    {t('profitability.salesValue')}
-                  </th>
-                  <th className="px-6 py-3 text-right">{t('profitability.cogsValue')}</th>
-                  <th className="px-6 py-3 text-right">
-                    {t('profitability.grossProfit')}
-                  </th>
-                  <th className="px-6 py-3 text-right">
-                    {t('profitability.marginPercent')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200 bg-white">
-                {metrics.product_margins.length === 0 ? (
+                <thead className="bg-gray-50 text-left text-xs uppercase tracking-wider text-gray-500">
                   <tr>
-                    <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
-                      No sales or cost snapshots recorded in this period.
-                    </td>
+                    <th className="px-6 py-3">{t('profitability.productName')}</th>
+                    <th className="px-6 py-3 text-right">
+                      {t('profitability.quantitySold')}
+                    </th>
+                    <th className="px-6 py-3 text-right">
+                      {t('profitability.salesValue')}
+                    </th>
+                    <th className="px-6 py-3 text-right">
+                      {t('profitability.cogsValue')}
+                    </th>
+                    <th className="px-6 py-3 text-right">
+                      {t('profitability.grossProfit')}
+                    </th>
+                    <th className="px-6 py-3 text-right">
+                      {t('profitability.marginPercent')}
+                    </th>
                   </tr>
-                ) : (
-                  metrics.product_margins.map((pm, idx) => (
-                    <tr key={idx} className="hover:bg-gray-50">
-                      <td className="whitespace-nowrap px-6 py-4 font-medium text-gray-900">
-                        {pm.product_name}
-                      </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-right text-gray-700">
-                        {pm.total_quantity}
-                      </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-right text-gray-900">
-                        {formatPaise(pm.total_sales_paise)}
-                      </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-right text-gray-500">
-                        {formatPaise(pm.total_cogs_paise)}
-                      </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-right font-bold text-emerald-700">
-                        {formatPaise(pm.gross_profit_paise)}
-                      </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-right font-semibold text-gray-900">
-                        {pm.margin_percent}%
+                </thead>
+                <tbody className="divide-y divide-gray-200 bg-white">
+                  {metrics.product_margins.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
+                        No sales or cost snapshots recorded in this period.
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : (
+                    metrics.product_margins.map((pm, idx) => (
+                      <tr key={idx} className="hover:bg-gray-50">
+                        <td className="whitespace-nowrap px-6 py-4 font-medium text-gray-900">
+                          {pm.product_name}
+                        </td>
+                        <td className="whitespace-nowrap px-6 py-4 text-right text-gray-700">
+                          {pm.total_quantity}
+                        </td>
+                        <td className="whitespace-nowrap px-6 py-4 text-right text-gray-900">
+                          {formatPaise(pm.total_sales_paise)}
+                        </td>
+                        <td className="whitespace-nowrap px-6 py-4 text-right text-gray-500">
+                          {formatPaise(pm.total_cogs_paise)}
+                        </td>
+                        <td className="whitespace-nowrap px-6 py-4 text-right font-bold text-emerald-700">
+                          {formatPaise(pm.gross_profit_paise)}
+                        </td>
+                        <td className="whitespace-nowrap px-6 py-4 text-right font-semibold text-gray-900">
+                          {pm.margin_percent}%
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

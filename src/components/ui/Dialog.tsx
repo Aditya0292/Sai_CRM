@@ -7,7 +7,7 @@
  * - Backdrop click to close
  */
 
-import { useCallback, useEffect, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 
@@ -29,6 +29,7 @@ export function Dialog({
   className,
 }: DialogProps) {
   const { t } = useTranslation();
+  const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -64,7 +65,7 @@ export function Dialog({
   return (
     <dialog
       ref={dialogRef}
-      aria-labelledby="dialog-title"
+      aria-labelledby={titleId}
       className={clsx(
         'mx-auto my-auto max-h-[85dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-[1.25rem] border border-workspace-line bg-white p-0 shadow-xl',
         'backdrop:bg-black/50',
@@ -74,10 +75,13 @@ export function Dialog({
       onCancel={handleCancel}
       onClick={handleBackdropClick}
     >
-      <div className="flex min-w-0 flex-col gap-4 p-4 sm:p-6" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="flex min-w-0 flex-col gap-4 p-4 sm:p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h2 id="dialog-title" className="text-lg font-semibold text-gray-900">
+          <h2 id={titleId} className="text-lg font-semibold text-workspace-ink">
             {title}
           </h2>
           <button
@@ -107,7 +111,9 @@ export function Dialog({
 
         {/* Actions */}
         {actions && (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-workspace-line pt-3">{actions}</div>
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-workspace-line pt-3">
+            {actions}
+          </div>
         )}
       </div>
     </dialog>

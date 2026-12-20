@@ -89,9 +89,7 @@ export function PurchaseOrderListPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="workspace-title">
-            {t('purchaseOrders.title')}
-          </h1>
+          <h1 className="workspace-title">{t('purchaseOrders.title')}</h1>
           <p className="text-sm text-gray-500">{t('purchaseOrders.draftNotice')}</p>
         </div>
         <Button onClick={() => navigate('/purchase-orders/new')}>
@@ -133,61 +131,65 @@ export function PurchaseOrderListPage() {
         <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-              <tr>
-                <th className="px-6 py-3">{t('purchaseOrders.orderNumber')}</th>
-                <th className="px-6 py-3">{t('purchaseOrders.supplier')}</th>
-                <th className="px-6 py-3">{t('purchaseOrders.orderDate')}</th>
-                <th className="px-6 py-3">{t('purchaseOrders.status')}</th>
-                <th className="px-6 py-3 text-right">{t('purchaseOrders.totalGoods')}</th>
-                <th className="px-6 py-3 text-right">{t('purchaseOrders.totalLoad')}</th>
-                <th className="px-6 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200 bg-white text-sm">
-              {orders.map((po) => (
-                <tr key={po.id} className="hover:bg-gray-50">
-                  <td className="text-primary-600 whitespace-nowrap px-6 py-4 font-mono font-medium">
-                    <Link to={`/purchase-orders/${po.id}`} className="hover:underline">
-                      {po.order_number}
-                    </Link>
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 font-medium text-gray-900">
-                    {po.supplier?.name ?? 'Unknown'}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-gray-500">
-                    {po.order_date}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4">
-                    <StatusBadge status={mapStatusType(po.status)} />
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-right font-medium text-gray-900">
-                    {formatPaise(po.total_amount_paise)}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-right text-gray-500">
-                    {formatPaise(po.total_load_cost_paise)}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-right">
-                    <div className="inline-flex items-center gap-2">
-                      <Link
-                        to={`/purchase-orders/${po.id}`}
-                        className="text-primary-600 hover:text-primary-900 text-xs font-medium"
-                      >
-                        View
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingOrder(po)}
-                        className="text-xs font-medium text-red-600 hover:text-red-800"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </td>
+              <thead className="bg-gray-50 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <tr>
+                  <th className="px-6 py-3">{t('purchaseOrders.orderNumber')}</th>
+                  <th className="px-6 py-3">{t('purchaseOrders.supplier')}</th>
+                  <th className="px-6 py-3">{t('purchaseOrders.orderDate')}</th>
+                  <th className="px-6 py-3">{t('purchaseOrders.status')}</th>
+                  <th className="px-6 py-3 text-right">
+                    {t('purchaseOrders.totalGoods')}
+                  </th>
+                  <th className="px-6 py-3 text-right">
+                    {t('purchaseOrders.totalLoad')}
+                  </th>
+                  <th className="px-6 py-3 text-right">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-gray-200 bg-white text-sm">
+                {orders.map((po) => (
+                  <tr key={po.id} className="hover:bg-gray-50">
+                    <td className="text-primary-600 whitespace-nowrap px-6 py-4 font-mono font-medium">
+                      <Link to={`/purchase-orders/${po.id}`} className="hover:underline">
+                        {po.order_number}
+                      </Link>
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 font-medium text-gray-900">
+                      {po.supplier?.name ?? 'Unknown'}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-gray-500">
+                      {po.order_date}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4">
+                      <StatusBadge status={mapStatusType(po.status)} />
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-right font-medium text-gray-900">
+                      {formatPaise(po.total_amount_paise)}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-right text-gray-500">
+                      {formatPaise(po.total_load_cost_paise)}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-right">
+                      <div className="inline-flex items-center gap-2">
+                        <Link
+                          to={`/purchase-orders/${po.id}`}
+                          className="text-primary-600 hover:text-primary-900 text-xs font-medium"
+                        >
+                          View
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingOrder(po)}
+                          className="text-xs font-medium text-red-600 hover:text-red-800"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}

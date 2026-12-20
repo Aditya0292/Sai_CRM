@@ -51,7 +51,10 @@ export function LoginPage() {
       <main className="grid w-full max-w-4xl overflow-visible rounded-[1.5rem] border border-workspace-line bg-white md:grid-cols-[1fr_1.15fr]">
         <div className="flex min-w-0 flex-col justify-between gap-8 rounded-t-[1.5rem] bg-workspace-dark p-5 text-white sm:p-8 md:rounded-l-[1.5rem] md:rounded-tr-none md:p-10">
           <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-workspace-accentSoft text-sm font-bold text-workspace-accent">
+            <span
+              aria-hidden="true"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-workspace-accentSoft text-sm font-bold text-workspace-accent"
+            >
               RC
             </span>
             <span className="font-semibold">{t('common.appName')}</span>
@@ -60,7 +63,9 @@ export function LoginPage() {
             <p className="max-w-xs text-2xl font-semibold leading-tight tracking-tight sm:text-3xl md:text-4xl">
               {t('auth.firmName')}
             </p>
-            <p className="mt-2 text-sm text-workspace-onDark">{t('dashboard.workspace')}</p>
+            <p className="mt-2 text-sm text-workspace-onDark">
+              {t('dashboard.workspace')}
+            </p>
           </div>
         </div>
 

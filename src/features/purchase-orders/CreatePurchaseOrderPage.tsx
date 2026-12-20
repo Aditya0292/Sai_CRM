@@ -242,9 +242,7 @@ export function CreatePurchaseOrderPage() {
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="workspace-title">
-            {t('purchaseOrders.createPO')}
-          </h1>
+          <h1 className="workspace-title">{t('purchaseOrders.createPO')}</h1>
           <p className="text-sm text-gray-500">{t('purchaseOrders.draftNotice')}</p>
         </div>
         <Button variant="secondary" onClick={() => navigate('/purchase-orders')}>

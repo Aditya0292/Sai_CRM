@@ -101,9 +101,7 @@ export function CustomerListPage() {
       {/* Page Header & Primary Actions */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="workspace-title">
-            {t('customers.title')}
-          </h1>
+          <h1 className="workspace-title">{t('customers.title')}</h1>
           <p className="text-sm text-slate-500">
             {activeBusiness?.name} · {customers.length} records
           </p>
@@ -175,73 +173,75 @@ export function CustomerListPage() {
           <div className="hidden overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm text-slate-600">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-                <tr>
-                  <th scope="col" className="px-6 py-3.5">
-                    {t('customers.name')}
-                  </th>
-                  <th scope="col" className="px-6 py-3.5">
-                    {t('customers.phone')}
-                  </th>
-                  <th scope="col" className="px-6 py-3.5">
-                    {t('customers.area')}
-                  </th>
-                  <th scope="col" className="px-6 py-3.5">
-                    {t('customers.dob')}
-                  </th>
-                  <th scope="col" className="px-6 py-3.5 text-right">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {customers.slice(0, visibleCount).map((c) => (
-                  <tr
-                    key={c.id}
-                    onClick={() => navigate(`/customers/${c.id}`)}
-                    className="cursor-pointer transition-colors hover:bg-slate-50"
-                  >
-                    <td className="px-6 py-4 font-semibold text-slate-900">{c.name}</td>
-                    <td className="px-6 py-4 font-mono text-slate-700">
-                      {c.display_phone}
-                    </td>
-                    <td className="px-6 py-4 text-slate-500">{c.area ?? '—'}</td>
-                    <td className="px-6 py-4 text-slate-500">{c.date_of_birth ?? '—'}</td>
-                    <td className="px-6 py-4 text-right">
-                      <div
-                        className="inline-flex items-center gap-2"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/customers/${c.id}`)}
-                          className="rounded px-2 py-1 text-xs font-medium text-brand-600 hover:bg-brand-50"
-                        >
-                          Ledger / View
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingCustomer(c);
-                            setAddDialogOpen(true);
-                          }}
-                          className="rounded px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
-                        >
-                          {t('common.edit')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeletingCustomer(c)}
-                          className="rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
-                        >
-                          {t('common.delete')}
-                        </button>
-                      </div>
-                    </td>
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                  <tr>
+                    <th scope="col" className="px-6 py-3.5">
+                      {t('customers.name')}
+                    </th>
+                    <th scope="col" className="px-6 py-3.5">
+                      {t('customers.phone')}
+                    </th>
+                    <th scope="col" className="px-6 py-3.5">
+                      {t('customers.area')}
+                    </th>
+                    <th scope="col" className="px-6 py-3.5">
+                      {t('customers.dob')}
+                    </th>
+                    <th scope="col" className="px-6 py-3.5 text-right">
+                      Actions
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {customers.slice(0, visibleCount).map((c) => (
+                    <tr
+                      key={c.id}
+                      onClick={() => navigate(`/customers/${c.id}`)}
+                      className="cursor-pointer transition-colors hover:bg-slate-50"
+                    >
+                      <td className="px-6 py-4 font-semibold text-slate-900">{c.name}</td>
+                      <td className="px-6 py-4 font-mono text-slate-700">
+                        {c.display_phone}
+                      </td>
+                      <td className="px-6 py-4 text-slate-500">{c.area ?? '—'}</td>
+                      <td className="px-6 py-4 text-slate-500">
+                        {c.date_of_birth ?? '—'}
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <div
+                          className="inline-flex items-center gap-2"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/customers/${c.id}`)}
+                            className="rounded px-2 py-1 text-xs font-medium text-brand-600 hover:bg-brand-50"
+                          >
+                            Ledger / View
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingCustomer(c);
+                              setAddDialogOpen(true);
+                            }}
+                            className="rounded px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                          >
+                            {t('common.edit')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletingCustomer(c)}
+                            className="rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                          >
+                            {t('common.delete')}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
 

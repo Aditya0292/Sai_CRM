@@ -284,9 +284,7 @@ export function CustomerDetailPage() {
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="workspace-title">
-                {customer.name}
-              </h1>
+              <h1 className="workspace-title">{customer.name}</h1>
               {isOptedOut && (
                 <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">
                   🚫 {t('customers.optedOut')}

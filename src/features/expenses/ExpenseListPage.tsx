@@ -107,9 +107,7 @@ export function ExpenseListPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="workspace-title">
-            {t('expenses.title')}
-          </h1>
+          <h1 className="workspace-title">{t('expenses.title')}</h1>
           <p className="text-sm text-gray-500">{t('expenses.ownerOnlyNotice')}</p>
         </div>
         <Button onClick={() => setDialogOpen(true)}>
@@ -179,47 +177,47 @@ export function ExpenseListPage() {
         <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200 text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase tracking-wider text-gray-500">
-              <tr>
-                <th className="px-6 py-3">{t('expenses.date')}</th>
-                <th className="px-6 py-3">{t('expenses.category')}</th>
-                <th className="px-6 py-3">Type</th>
-                <th className="px-6 py-3">Mode / Ref</th>
-                <th className="px-6 py-3">{t('expenses.notes')}</th>
-                <th className="px-6 py-3 text-right">{t('expenses.amount')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200 bg-white">
-              {expenses.map((exp) => (
-                <tr key={exp.id} className="hover:bg-gray-50">
-                  <td className="whitespace-nowrap px-6 py-4 text-gray-500">
-                    {exp.expense_date}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 font-medium text-gray-900">
-                    {exp.category?.name ?? 'General'}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4">
-                    {exp.is_load_allocated ? (
-                      <Badge variant="default">Absorbed in COGS</Badge>
-                    ) : (
-                      <Badge variant="success">Operating Expense</Badge>
-                    )}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-gray-500">
-                    <span className="capitalize">{exp.payment_mode}</span>
-                    {exp.reference_number && ` (${exp.reference_number})`}
-                  </td>
-                  <td className="px-6 py-4 text-gray-500">
-                    {exp.notes ?? '—'}
-                    {exp.load_reference && ` [Load: ${exp.load_reference}]`}
-                  </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-right font-mono font-bold text-gray-900">
-                    {formatPaise(exp.amount_paise)}
-                  </td>
+              <thead className="bg-gray-50 text-left text-xs uppercase tracking-wider text-gray-500">
+                <tr>
+                  <th className="px-6 py-3">{t('expenses.date')}</th>
+                  <th className="px-6 py-3">{t('expenses.category')}</th>
+                  <th className="px-6 py-3">Type</th>
+                  <th className="px-6 py-3">Mode / Ref</th>
+                  <th className="px-6 py-3">{t('expenses.notes')}</th>
+                  <th className="px-6 py-3 text-right">{t('expenses.amount')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-gray-200 bg-white">
+                {expenses.map((exp) => (
+                  <tr key={exp.id} className="hover:bg-gray-50">
+                    <td className="whitespace-nowrap px-6 py-4 text-gray-500">
+                      {exp.expense_date}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 font-medium text-gray-900">
+                      {exp.category?.name ?? 'General'}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4">
+                      {exp.is_load_allocated ? (
+                        <Badge variant="default">Absorbed in COGS</Badge>
+                      ) : (
+                        <Badge variant="success">Operating Expense</Badge>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-gray-500">
+                      <span className="capitalize">{exp.payment_mode}</span>
+                      {exp.reference_number && ` (${exp.reference_number})`}
+                    </td>
+                    <td className="px-6 py-4 text-gray-500">
+                      {exp.notes ?? '—'}
+                      {exp.load_reference && ` [Load: ${exp.load_reference}]`}
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-4 text-right font-mono font-bold text-gray-900">
+                      {formatPaise(exp.amount_paise)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
