@@ -193,23 +193,38 @@ export async function saveReminderRule(params: {
   notes?: string | null;
 }): Promise<{ data: ReminderRule | null; error: string | null }> {
   try {
-    const { data, error } = await supabase
+    const updatePayload = {
+      interval_days: params.intervalDays ?? 7,
+      promise_date: params.promiseDate ?? null,
+      is_suppressed: params.isSuppressed ?? false,
+      suppression_reason: params.suppressionReason ?? null,
+      notes: params.notes ?? null,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { data: existing } = await supabase
       .from('reminder_rules')
-      .upsert(
-        {
-          business_id: params.businessId,
-          customer_id: params.customerId,
-          interval_days: params.intervalDays ?? 7,
-          promise_date: params.promiseDate ?? null,
-          is_suppressed: params.isSuppressed ?? false,
-          suppression_reason: params.suppressionReason ?? null,
-          notes: params.notes ?? null,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'business_id,customer_id' },
-      )
-      .select()
-      .single();
+      .select('id')
+      .eq('business_id', params.businessId)
+      .eq('customer_id', params.customerId)
+      .maybeSingle();
+
+    const { data, error } = existing?.id
+      ? await supabase
+          .from('reminder_rules')
+          .update(updatePayload)
+          .eq('id', existing.id)
+          .select()
+          .single()
+      : await supabase
+          .from('reminder_rules')
+          .insert({
+            business_id: params.businessId,
+            customer_id: params.customerId,
+            ...updatePayload,
+          })
+          .select()
+          .single();
 
     if (error) {
       return { data: null, error: error.message };
@@ -308,16 +323,28 @@ export async function queuePaymentReminder(params: {
       return { job: null, deepLinkUrl, error: qErr };
     }
 
-    // Update reminder_rules last_reminded_at
-    await supabase.from('reminder_rules').upsert(
-      {
+    // Update reminder_rules last_reminded_at (update-or-insert safe)
+    const { data: existingRule } = await supabase
+      .from('reminder_rules')
+      .select('id')
+      .eq('business_id', params.businessId)
+      .eq('customer_id', customerId)
+      .maybeSingle();
+
+    const nowIso = new Date().toISOString();
+    if (existingRule?.id) {
+      await supabase
+        .from('reminder_rules')
+        .update({ last_reminded_at: nowIso, updated_at: nowIso })
+        .eq('id', existingRule.id);
+    } else {
+      await supabase.from('reminder_rules').insert({
         business_id: params.businessId,
         customer_id: customerId,
-        last_reminded_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'business_id,customer_id' },
-    );
+        last_reminded_at: nowIso,
+        updated_at: nowIso,
+      });
+    }
 
     return { job, deepLinkUrl, error: null };
   } catch (err) {

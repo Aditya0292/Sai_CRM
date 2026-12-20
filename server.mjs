@@ -41,7 +41,8 @@ function base64UrlEncode(input) {
 }
 
 function base64UrlDecode(str) {
-  const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+  const padded =
+    str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
   return Buffer.from(padded, 'base64').toString('utf8');
 }
 
@@ -499,9 +500,7 @@ export async function handleRequest(req, res) {
           val = typeof val === 'string' ? val : JSON.stringify(val);
         }
         rpcValues.push(val);
-        assignments.push(
-          `"${key}" := $${idx + 1}${pgType ? `::${pgType}` : ''}`,
-        );
+        assignments.push(`"${key}" := $${idx + 1}${pgType ? `::${pgType}` : ''}`);
       });
 
       const rpcSql = `SELECT public."${funcName}"(${assignments.join(', ')})`;
@@ -555,8 +554,7 @@ export async function handleRequest(req, res) {
       return;
     }
 
-    const isPublicQrSubmit =
-      rawTableName === 'qr_registrations' && req.method === 'POST';
+    const isPublicQrSubmit = rawTableName === 'qr_registrations' && req.method === 'POST';
     const authUser = authenticateRequest(req);
     if (!isPublicQrSubmit && !authUser) {
       res.writeHead(401, { 'Content-Type': 'application/json' });
@@ -573,7 +571,7 @@ export async function handleRequest(req, res) {
     let pIdx = 1;
 
     for (const [key, rawVal] of searchParams.entries()) {
-      if (['select', 'order', 'limit', 'offset'].includes(key)) continue;
+      if (['select', 'order', 'limit', 'offset', 'on_conflict'].includes(key)) continue;
 
       if (key === 'or') {
         const inner = rawVal.replace(/^\(|\)$/g, '');
@@ -712,18 +710,47 @@ export async function handleRequest(req, res) {
           return;
         }
 
+        const preferHeader = String(req.headers['prefer'] || '').toLowerCase();
+        const isUpsertMerge = preferHeader.includes('resolution=merge-duplicates');
+        const isUpsertIgnore = preferHeader.includes('resolution=ignore-duplicates');
+        const onConflictParam = searchParams.get('on_conflict') || '';
+        const conflictCols = onConflictParam
+          .split(',')
+          .map((c) => c.trim())
+          .filter((c) => /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(c));
+
         await client.query('BEGIN');
         await client.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [
           authUser?.sub || '',
         ]);
         const insertedRows = [];
         for (const rec of records) {
-          const cols = Object.keys(rec).filter((c) => rec[c] !== undefined);
+          const cols = Object.keys(rec).filter(
+            (c) => rec[c] !== undefined && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(c),
+          );
           const colNames = cols.map((c) => `"${c}"`).join(', ');
           const placeholders = cols.map((_, i) => `$${i + 1}`).join(', ');
           const rowVals = cols.map((c) => rec[c]);
 
-          const insSql = `INSERT INTO public."${rawTableName}" (${colNames}) VALUES (${placeholders}) RETURNING *`;
+          let conflictClause = '';
+          if (conflictCols.length > 0 && (isUpsertMerge || isUpsertIgnore)) {
+            const targetCols = conflictCols.map((c) => `"${c}"`).join(', ');
+            if (isUpsertIgnore) {
+              conflictClause = ` ON CONFLICT (${targetCols}) DO NOTHING`;
+            } else {
+              const updateCols = cols.filter((c) => !conflictCols.includes(c));
+              if (updateCols.length > 0) {
+                const updates = updateCols
+                  .map((c) => `"${c}" = EXCLUDED."${c}"`)
+                  .join(', ');
+                conflictClause = ` ON CONFLICT (${targetCols}) DO UPDATE SET ${updates}`;
+              } else {
+                conflictClause = ` ON CONFLICT (${targetCols}) DO NOTHING`;
+              }
+            }
+          }
+
+          const insSql = `INSERT INTO public."${rawTableName}" (${colNames}) VALUES (${placeholders})${conflictClause} RETURNING *`;
           const insRes = await client.query(insSql, rowVals);
           insertedRows.push(...insRes.rows);
         }
@@ -732,9 +759,7 @@ export async function handleRequest(req, res) {
         const isSingle = req.headers['accept']?.includes('vnd.pgrst.object+json');
 
         res.writeHead(201, { 'Content-Type': 'application/json' });
-        res.end(
-          JSON.stringify(isSingle ? insertedRows[0] ?? null : insertedRows),
-        );
+        res.end(JSON.stringify(isSingle ? (insertedRows[0] ?? null) : insertedRows));
         return;
       }
 
@@ -761,7 +786,10 @@ export async function handleRequest(req, res) {
         const shiftedWhere = whereClauses.map((clause) =>
           clause
             .replace(/\bt\."/g, '"')
-            .replace(/\$(\d+)/g, (_, num) => `$${parseInt(num, 10) + updateValues.length}`),
+            .replace(
+              /\$(\d+)/g,
+              (_, num) => `$${parseInt(num, 10) + updateValues.length}`,
+            ),
         );
         const allPatchValues = [...updateValues, ...values];
 
@@ -802,8 +830,7 @@ export async function handleRequest(req, res) {
       // --- DELETE ---
       if (req.method === 'DELETE') {
         const cleanWhere = whereClauses.map((c) => c.replace(/\bt\."/g, '"'));
-        const whereSql =
-          cleanWhere.length > 0 ? `WHERE ${cleanWhere.join(' AND ')}` : '';
+        const whereSql = cleanWhere.length > 0 ? `WHERE ${cleanWhere.join(' AND ')}` : '';
         const sql = `DELETE FROM public."${rawTableName}" ${whereSql} RETURNING *`;
 
         await client.query('BEGIN');

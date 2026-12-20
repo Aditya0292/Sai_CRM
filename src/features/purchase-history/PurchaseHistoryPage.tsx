@@ -15,6 +15,7 @@ import {
 } from './api/purchaseHistoryService';
 import { LoadingSpinner, EmptyState, Select, Input } from '@/components/ui';
 import { formatPaise } from '@/lib/money';
+import { formatDate } from '@/lib/dates';
 import type { Supplier } from '@/lib/database.types';
 
 export function PurchaseHistoryPage() {
@@ -164,21 +165,21 @@ export function PurchaseHistoryPage() {
           description={t('purchaseHistory.noHistory')}
         />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-          <table className="min-w-full divide-y divide-gray-200 text-sm">
+        <div className="w-full overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+          <table className="w-full min-w-[920px] divide-y divide-gray-200 text-sm">
             <thead className="bg-gray-50 text-left text-xs uppercase tracking-wider text-gray-500">
               <tr>
-                <th className="px-6 py-3">Date</th>
-                <th className="px-6 py-3">PO Number</th>
-                <th className="px-6 py-3">Supplier</th>
-                <th className="px-6 py-3">Product Name</th>
-                <th className="px-6 py-3 text-right">Bags</th>
-                <th className="px-6 py-3 text-right">Purchase Rate</th>
-                <th className="px-6 py-3 text-right">Freight / Bag</th>
-                <th className="px-6 py-3 text-right">
+                <th className="whitespace-nowrap px-4 py-3">Date</th>
+                <th className="whitespace-nowrap px-4 py-3">PO Number</th>
+                <th className="whitespace-nowrap px-4 py-3">Supplier</th>
+                <th className="whitespace-nowrap px-4 py-3">Product Name</th>
+                <th className="whitespace-nowrap px-4 py-3 text-right">Bags</th>
+                <th className="whitespace-nowrap px-4 py-3 text-right">Purchase Rate</th>
+                <th className="whitespace-nowrap px-4 py-3 text-right">Freight / Bag</th>
+                <th className="whitespace-nowrap px-4 py-3 text-right">
                   {t('purchaseHistory.effectiveRate')}
                 </th>
-                <th className="px-6 py-3 text-right">Total Cost</th>
+                <th className="whitespace-nowrap px-4 py-3 text-right">Total Cost</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 bg-white">
@@ -191,10 +192,10 @@ export function PurchaseHistoryPage() {
 
                 return (
                   <tr key={line.id} className="hover:bg-gray-50">
-                    <td className="whitespace-nowrap px-6 py-4 text-gray-500">
-                      {line.order.order_date}
+                    <td className="whitespace-nowrap px-4 py-3 text-gray-500">
+                      {formatDate(line.order.order_date)}
                     </td>
-                    <td className="text-primary-600 whitespace-nowrap px-6 py-4 font-mono font-medium">
+                    <td className="text-primary-600 whitespace-nowrap px-4 py-3 font-mono font-medium">
                       <Link
                         to={`/purchase-orders/${line.order.id}`}
                         className="hover:underline"
@@ -202,25 +203,25 @@ export function PurchaseHistoryPage() {
                         {line.order.order_number}
                       </Link>
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-gray-900">
+                    <td className="whitespace-nowrap px-4 py-3 text-gray-900">
                       {line.order.supplier?.name}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 font-medium text-gray-900">
+                    <td className="whitespace-nowrap px-4 py-3 font-medium text-gray-900">
                       {line.product_name}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-right font-medium text-gray-900">
+                    <td className="whitespace-nowrap px-4 py-3 text-right font-medium text-gray-900">
                       {line.quantity_bags}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-right text-gray-600">
+                    <td className="whitespace-nowrap px-4 py-3 text-right text-gray-600">
                       {formatPaise(line.unit_rate_paise)}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-right text-gray-500">
+                    <td className="whitespace-nowrap px-4 py-3 text-right text-gray-500">
                       {formatPaise(freightPerBag)}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-right font-semibold text-emerald-700">
+                    <td className="whitespace-nowrap px-4 py-3 text-right font-semibold text-emerald-700">
                       {formatPaise(line.effective_cost_paise)}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-right font-bold text-gray-900">
+                    <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-gray-900">
                       {formatPaise(totalItemCost)}
                     </td>
                   </tr>

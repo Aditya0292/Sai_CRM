@@ -114,6 +114,10 @@ export function RemindersPage() {
       });
 
       if (res.error) {
+        if (res.deepLinkUrl) {
+          window.open(res.deepLinkUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
         alert(t('reminders.queueError', 'Failed to prepare message: ') + res.error);
         return;
       }
@@ -126,8 +130,9 @@ export function RemindersPage() {
           ...prev,
           [customer.customerId]: { jobId: res.job!.id, status: 'opened' },
         }));
+      }
 
-        // Open WhatsApp web / app
+      if (res.deepLinkUrl) {
         window.open(res.deepLinkUrl, '_blank', 'noopener,noreferrer');
       }
     } catch (err) {
@@ -413,8 +418,11 @@ export function RemindersPage() {
                     ) : (
                       <Button
                         size="sm"
-                        disabled={
-                          !c.isEligibleForReminder || sendingCustomerId === c.customerId
+                        disabled={sendingCustomerId === c.customerId}
+                        title={
+                          !c.isEligibleForReminder && c.ineligibilityReason
+                            ? `${c.ineligibilityReason} (Click to send manually)`
+                            : 'Send payment reminder on WhatsApp'
                         }
                         onClick={() => {
                           void handleOpenWhatsApp(c);
