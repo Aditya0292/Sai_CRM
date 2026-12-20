@@ -4,33 +4,44 @@
  */
 
 import http from 'http';
+import { isIP } from 'node:net';
 import crypto from 'crypto';
 import { URL, fileURLToPath } from 'url';
 import pg from 'pg';
+import { postgresConnectionOptions } from './scripts/postgres-connection.mjs';
 
 pg.types.setTypeParser(20, (val) => (val === null ? null : parseInt(val, 10)));
 pg.types.setTypeParser(1700, (val) => (val === null ? null : parseFloat(val)));
 
 const PORT = parseInt(process.env.PORT || '54321', 10);
-const DATABASE_URL =
-  process.env.DATABASE_URL ||
-  'postgresql://neondb_owner:npg_wZc9mVASfG0o@ep-young-river-b3ue574y-pooler.c-4.ap-southeast-1.aws.neon.tech/neondb?uselibpqcompat=true&sslmode=require';
-
-// Server-side admin credentials & HMAC signing key (never exposed to client)
+const DATABASE_URL = process.env.DATABASE_URL;
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME?.trim() || 'Rushikesh Desai';
 const ADMIN_USER_ID = '00000000-0000-0000-0000-000000000001';
-const ADMIN_USERNAME = (process.env.ADMIN_USERNAME || 'Rushikesh Desai').trim();
 const ADMIN_EMAIL = 'rushikesh@rushicrm.com';
-const ADMIN_PASSWORD_DIGEST = crypto
-  .createHash('sha256')
-  .update(process.env.ADMIN_PASSWORD || '8070100')
-  .digest();
-const AUTH_SECRET =
-  process.env.AUTH_SECRET ||
-  crypto.createHmac('sha256', 'rushi-crm-jwt-secret').update(DATABASE_URL).digest('hex');
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const AUTH_SECRET = process.env.AUTH_SECRET;
+const ADMIN_PASSWORD_DIGEST = ADMIN_PASSWORD
+  ? crypto.createHash('sha256').update(ADMIN_PASSWORD).digest()
+  : null;
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const MAX_LOGIN_ATTEMPTS = 10;
 const failedLoginAttempts = new Map();
+// These tables are written by financial commands. Bill edits still replace
+// bill_items and sale_cost_snapshots through REST until their own RPC lands.
+const financialDeleteTables = new Set([
+  'bills',
+  'bill_revisions',
+  'customer_ledger_entries',
+  'customer_payment_allocations',
+  'payment_allocations',
+  'purchase_orders',
+  'purchase_order_items',
+  'purchase_order_status_history',
+  'purchase_load_costs',
+  'supplier_ledger_entries',
+  'supplier_payment_allocations',
+]);
 
 function base64UrlEncode(input) {
   return Buffer.from(input)
@@ -64,7 +75,7 @@ function signJwt(payload, expiresInSeconds = 86400) {
 }
 
 function verifyJwt(token) {
-  if (!token || typeof token !== 'string') return null;
+  if (!AUTH_SECRET || !token || typeof token !== 'string') return null;
   const parts = token.split('.');
   if (parts.length !== 3) return null;
   const [header, body, sig] = parts;
@@ -104,15 +115,15 @@ function authenticateRequest(req) {
 }
 
 function verifyAdminPassword(password) {
-  if (typeof password !== 'string' || password.length === 0) return false;
+  if (!ADMIN_PASSWORD_DIGEST || !AUTH_SECRET || typeof password !== 'string' || !password) return false;
   const digest = crypto.createHash('sha256').update(password).digest();
   return crypto.timingSafeEqual(digest, ADMIN_PASSWORD_DIGEST);
 }
 
 function getClientIp(req) {
-  const fwd = req.headers?.['x-forwarded-for'];
-  if (typeof fwd === 'string' && fwd.length > 0) {
-    return fwd.split(',')[0].trim();
+  if (process.env.RENDER === 'true') {
+    const visitor = req.headers?.['cf-connecting-ip'];
+    if (typeof visitor === 'string' && isIP(visitor)) return visitor;
   }
   return req.socket?.remoteAddress || 'unknown';
 }
@@ -138,8 +149,7 @@ function recordFailedLogin(ip) {
 }
 
 const pool = new pg.Pool({
-  connectionString: DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  ...(DATABASE_URL ? postgresConnectionOptions(DATABASE_URL) : {}),
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000,
@@ -562,6 +572,12 @@ export async function handleRequest(req, res) {
       return;
     }
 
+    if (req.method === 'DELETE' && financialDeleteTables.has(rawTableName)) {
+      res.writeHead(405, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ message: 'Use the audited financial deletion command' }));
+      return;
+    }
+
     const searchParams = parsedUrl.searchParams;
     const selectParam = searchParams.get('select') || '*';
 
@@ -868,6 +884,10 @@ const currentFilePath = fileURLToPath(import.meta.url).toLowerCase();
 const executedScript = process.argv[1] ? process.argv[1].toLowerCase() : '';
 
 if (executedScript === currentFilePath || executedScript.endsWith('server.mjs')) {
+  for (const name of ['DATABASE_URL', 'ADMIN_PASSWORD', 'AUTH_SECRET']) {
+    if (!process.env[name]?.trim()) throw new Error(`Missing required environment variable: ${name}`);
+  }
+
   const server = http.createServer((req, res) => {
     handleRequest(req, res).catch((err) => {
       console.error('[Unhandled Request Error]', err);

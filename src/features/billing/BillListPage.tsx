@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useBusiness } from '@/app/providers/BusinessProvider';
+import { isOwner } from '@/lib/permissions';
 import { fetchBills, deleteBill, type BillWithDetails } from './api/billingService';
 import {
   Button,
@@ -24,7 +25,7 @@ import { formatPaise } from '@/lib/money';
 export function BillListPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { activeBusiness } = useBusiness();
+  const { activeBusiness, activeRole } = useBusiness();
   const { addToast } = useToast();
 
   const isCattleFeed = activeBusiness?.kind === 'cattle_feed';
@@ -250,14 +251,19 @@ export function BillListPage() {
                         >
                           {t('common.edit')}
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-red-600 hover:bg-red-50"
-                          onClick={() => setDeletingBill(bill)}
-                        >
-                          {t('common.delete')}
-                        </Button>
+                        {isOwner(activeRole ?? undefined) &&
+                          ['issued', 'revised'].includes(bill.status) &&
+                          bill.paid_now_paise === 0 &&
+                          bill.balance_due_paise === bill.total_amount_paise && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-red-600 hover:bg-red-50"
+                              onClick={() => setDeletingBill(bill)}
+                            >
+                              {t('common.delete')}
+                            </Button>
+                          )}
                       </div>
                     </td>
                   </tr>

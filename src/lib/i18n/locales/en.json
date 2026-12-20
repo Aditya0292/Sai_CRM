@@ -1,5 +1,29 @@
 {
   "common": {
+    "saveChanges": "Save changes",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "refresh": "Refresh",
+    "actions": "Actions",
+    "searchPlaceholder": "Search…",
+    "phone": "Phone",
+    "days": "days",
+    "balance": "Balance",
+    "preparing": "Preparing…",
+    "status": "Status",
+    "bags": "bags",
+    "create": "Create",
+    "queueing": "Queueing…",
+    "remove": "Remove",
+    "name": "Name",
+    "dismiss": "Dismiss",
+    "sent": "Sent",
+    "clear": "Clear",
+    "previous": "Previous",
+    "pageOf": "Page {{page}} of {{totalPages}}",
+    "calculating": "Calculating…",
+    "launching": "Launching…",
+    "view": "View",
     "appName": "Rushi CRM",
     "loading": "Loading…",
     "saving": "Saving…",
@@ -155,6 +179,9 @@
     "correlationId": "Reference: {{id}}"
   },
   "customers": {
+    "tags": "Tags",
+    "editCustomer": "Edit Customer",
+    "emptyDescription": "Add a customer to start building your records.",
     "customer": "Customer",
     "title": "Customers",
     "addCustomer": "Add Customer",
@@ -604,7 +631,12 @@
     "confirmSent": "Mark Sent",
     "confirmCancel": "Cancel this queued message job?"
   },
+  "staff": { "title": "Staff Management" },
+  "reports": { "title": "Reports" },
+  "backups": { "title": "Backups & Restore" },
+  "audit": { "title": "Audit Log" },
   "settings": {
+    "title": "Business Settings & System Configuration",
     "messageSettingsTitle": "Communication & WhatsApp Settings",
     "recurrenceRules": "Recurrence & Schedule Rules",
     "defaultReminderInterval": "Default Payment Reminder Recurrence (Days)",
@@ -672,6 +704,7 @@
     "confirmDelete": "Are you sure you want to delete brand \"{{name}}\"?"
   },
   "cards": {
+    "featuredBrandsNote": "authorized brand partner logos currently featured on public card.",
     "title": "Digital Visiting Card Settings",
     "subtitle": "Manage your publicly accessible mobile digital card, contact information, and services list",
     "copyLink": "Copy Card Link",

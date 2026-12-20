@@ -264,12 +264,10 @@ export async function transitionPurchaseOrderStatus(
 }
 
 export async function deletePurchaseOrder(orderId: string): Promise<void> {
-  await supabase.from('supplier_ledger_entries').delete().eq('reference_id', orderId);
-  await supabase.from('purchase_order_items').delete().eq('order_id', orderId);
-  await supabase.from('purchase_load_costs').delete().eq('order_id', orderId);
-  await supabase.from('purchase_order_status_history').delete().eq('order_id', orderId);
-  const { error } = await supabase.from('purchase_orders').delete().eq('id', orderId);
-  if (error) {
-    throw new Error(`Failed to delete purchase order: ${error.message}`);
+  const { data, error } = await supabase.rpc('delete_draft_purchase_order', {
+    p_order_id: orderId,
+  });
+  if (error || data !== true) {
+    throw new Error(error?.message ?? 'Purchase order deletion was not confirmed');
   }
 }

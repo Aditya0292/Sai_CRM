@@ -325,9 +325,11 @@ export function PurchaseOrderDetailPage() {
           >
             💬 WhatsApp Supplier + PDF
           </Button>
-          <Button variant="destructive" onClick={() => setDeleteDialogOpen(true)}>
-            🗑️ {t('common.delete')}
-          </Button>
+          {order.status === 'draft' && (
+            <Button variant="destructive" onClick={() => setDeleteDialogOpen(true)}>
+              🗑️ {t('common.delete')}
+            </Button>
+          )}
           <Button variant="secondary" onClick={() => window.print()}>
             🖨️ Print / Pass
           </Button>

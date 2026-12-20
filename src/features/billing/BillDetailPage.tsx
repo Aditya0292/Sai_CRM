@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useBusiness } from '@/app/providers/BusinessProvider';
+import { isOwner } from '@/lib/permissions';
 import {
   fetchBillById,
   cancelBill,
@@ -37,7 +38,7 @@ export function BillDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { activeBusiness } = useBusiness();
+  const { activeBusiness, activeRole } = useBusiness();
   const { addToast } = useToast();
 
   const [bill, setBill] = useState<BillWithDetails | null>(null);
@@ -53,7 +54,7 @@ export function BillDetailPage() {
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [generatingPdf, setGeneratingPdf] = useState(false);
 
-  const isOwner = true; // Business ownership verified on database RPC
+  const hasOwnerAccess = isOwner(activeRole ?? undefined);
 
   const buildSnapshot = useCallback((): BillDocumentSnapshot | null => {
     if (!bill || !activeBusiness) return null;
@@ -282,20 +283,25 @@ export function BillDetailPage() {
           >
             ✏️ {t('common.edit')}
           </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => setDeleteDialogOpen(true)}
-          >
-            🗑️ {t('common.delete')}
-          </Button>
+          {hasOwnerAccess &&
+            ['issued', 'revised'].includes(bill.status) &&
+            bill.paid_now_paise === 0 &&
+            bill.balance_due_paise === bill.total_amount_paise && (
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => setDeleteDialogOpen(true)}
+              >
+                🗑️ {t('common.delete')}
+              </Button>
+            )}
           <Button variant="secondary" size="sm" onClick={() => window.print()}>
             🖨️ {t('bills.print', 'Print')}
           </Button>
           <Button variant="secondary" size="sm" onClick={() => navigate('/bills')}>
             ← {t('common.back')}
           </Button>
-          {isOwner && bill.status !== 'cancelled' && (
+          {hasOwnerAccess && bill.status !== 'cancelled' && (
             <Button
               variant="destructive"
               size="sm"

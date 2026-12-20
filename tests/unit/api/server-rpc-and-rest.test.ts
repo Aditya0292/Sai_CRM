@@ -2,6 +2,12 @@ import { Readable } from 'node:stream';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import pg from 'pg';
 
+vi.hoisted(() => {
+  process.env.ADMIN_USERNAME = 'QA Test Owner';
+  process.env.ADMIN_PASSWORD = 'synthetic-qa-password';
+  process.env.AUTH_SECRET = 'synthetic-qa-signing-secret-for-mocked-tests';
+});
+
 // @ts-expect-error server.mjs is an untyped Node ESM entry point
 import { handleRequest } from '../../../server.mjs';
 
@@ -14,7 +20,7 @@ interface MockRes {
 async function invoke(
   method: string,
   url: string,
-  options?: { body?: unknown; headers?: Record<string, string> },
+  options?: { body?: unknown; headers?: Record<string, string>; remoteAddress?: string },
 ): Promise<MockRes> {
   const payload = options?.body !== undefined ? JSON.stringify(options.body) : '';
   const req = Readable.from(payload ? [payload] : []) as Readable & {
@@ -29,7 +35,7 @@ async function invoke(
     'content-type': 'application/json',
     ...(options?.headers ?? {}),
   };
-  req.socket = { remoteAddress: '127.0.0.88' };
+  req.socket = { remoteAddress: options?.remoteAddress ?? '127.0.0.88' };
 
   let status = 200;
   let headers: Record<string, string | number | readonly string[]> = {};
@@ -55,6 +61,28 @@ async function invoke(
 }
 
 describe('Server RPC & PostgREST Protocol Compatibility', () => {
+  it.each([
+    ['GET', '/auth/v1/user'],
+    ['GET', '/rest/v1/bills'],
+    ['POST', '/rest/v1/rpc/allocate_purchase_order_number'],
+  ])('rejects anonymous %s %s', async (method, url) => {
+    expect((await invoke(method, url)).status).toBe(401);
+  });
+
+  it('rate limits repeated unsuccessful sign-ins in a single server process', async () => {
+    const options = {
+      remoteAddress: '127.0.0.89',
+      body: {
+        username: 'synthetic-invalid-user',
+        password: 'synthetic-invalid-password',
+      },
+    };
+    for (let i = 0; i < 10; i++) {
+      expect((await invoke('POST', '/auth/v1/token', options)).status).toBe(400);
+    }
+    expect((await invoke('POST', '/auth/v1/token', options)).status).toBe(429);
+  });
+
   beforeEach(() => {
     vi.restoreAllMocks();
   });
@@ -93,7 +121,7 @@ describe('Server RPC & PostgREST Protocol Compatibility', () => {
     vi.spyOn(pg.Pool.prototype, 'connect').mockResolvedValue(mockClient as never);
 
     const loginRes = await invoke('POST', '/auth/v1/token?grant_type=password', {
-      body: { username: 'Rushikesh Desai', password: '8070100' },
+      body: { username: 'QA Test Owner', password: 'synthetic-qa-password' },
     });
     const { access_token } = JSON.parse(loginRes.body) as { access_token: string };
 
@@ -127,7 +155,7 @@ describe('Server RPC & PostgREST Protocol Compatibility', () => {
     vi.spyOn(pg.Pool.prototype, 'connect').mockResolvedValue(mockClient as never);
 
     const loginRes = await invoke('POST', '/auth/v1/token?grant_type=password', {
-      body: { username: 'Rushikesh Desai', password: '8070100' },
+      body: { username: 'QA Test Owner', password: 'synthetic-qa-password' },
     });
     const { access_token } = JSON.parse(loginRes.body) as { access_token: string };
 

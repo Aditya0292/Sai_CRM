@@ -11,7 +11,6 @@ import { ErrorBoundary } from '@/components/ui';
 import { LoginPage } from '@/features/auth';
 import { DashboardPage } from '@/features/dashboard';
 import { CustomerListPage, CustomerDetailPage } from '@/features/customers';
-import { GroupsPage } from '@/features/customer-groups';
 import { ImportPage } from '@/features/imports';
 import {
   PublicQrRegistrationPage,
@@ -102,11 +101,7 @@ export const router = createBrowserRouter([
   },
   {
     path: '/groups',
-    element: (
-      <ShellWrapper>
-        <GroupsPage />
-      </ShellWrapper>
-    ),
+    element: <Navigate to="/customers" replace />,
   },
   {
     path: '/imports',

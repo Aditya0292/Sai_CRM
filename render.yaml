@@ -20,6 +20,10 @@ services:
         sync: false # NeoDB PostgreSQL connection string: postgresql://user:password@neodb-host:5432/rushi_crm
       - key: SUPABASE_URL
         sync: false # NeoDB / Supabase API endpoint
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
       - key: SUPABASE_ANON_KEY
         sync: false # Public client key
       - key: SUPABASE_SERVICE_ROLE_KEY

@@ -160,7 +160,7 @@ export function CustomerListPage() {
         <EmptyState
           icon="👥"
           title={t('customers.noCustomers')}
-          description="Add a customer or run PVC Quick-Add to start building records."
+          description={t('customers.emptyDescription')}
           action={
             <Button variant="primary" onClick={() => setAddDialogOpen(true)}>
               + {t('customers.addCustomer')}

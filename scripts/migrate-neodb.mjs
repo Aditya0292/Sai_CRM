@@ -2,7 +2,7 @@
  * NeoDB & PostgreSQL Migration Runner
  * Rushi CRM Platform v2.0
  * 
- * Applies migrations 00001 through 00009 sequentially to a remote or local
+ * Applies versioned migrations sequentially to a remote or local
  * PostgreSQL database (such as NeoDB, Neon, or Supabase).
  * 
  * Usage:
@@ -13,6 +13,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { postgresConnectionOptions } from './postgres-connection.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -43,15 +44,12 @@ async function run() {
   }
 
   if (!databaseUrl) {
-    console.log('\nDry-run complete. All 9 migrations are verified on disk.');
+    console.log(`\nDry-run complete. Found ${files.length} migrations on disk.`);
     process.exit(0);
   }
 
   console.log(`\nConnecting to NeoDB / PostgreSQL...`);
-  const client = new pg.Client({
-    connectionString: databaseUrl,
-    ssl: { rejectUnauthorized: false }, // NeoDB / cloud PG standard
-  });
+  const client = new pg.Client(postgresConnectionOptions(databaseUrl));
 
   try {
     await client.connect();

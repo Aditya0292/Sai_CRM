@@ -4,15 +4,12 @@
  */
 
 import pg from 'pg';
+import { postgresConnectionOptions } from './postgres-connection.mjs';
 
-const databaseUrl =
-  process.env.DATABASE_URL ||
-  'postgresql://neondb_owner:npg_wZc9mVASfG0o@ep-young-river-b3ue574y-pooler.c-4.ap-southeast-1.aws.neon.tech/neondb?uselibpqcompat=true&sslmode=require';
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl?.trim()) throw new Error('DATABASE_URL is required to seed this database.');
 
-const client = new pg.Client({
-  connectionString: databaseUrl,
-  ssl: { rejectUnauthorized: false },
-});
+const client = new pg.Client(postgresConnectionOptions(databaseUrl));
 
 async function main() {
   await client.connect();

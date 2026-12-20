@@ -19,7 +19,6 @@ import * as path from 'path';
 
 const DB_URL =
   process.env.TEST_DATABASE_URL ||
-  process.env.DATABASE_URL ||
   'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 
 describe('Real PostgreSQL RLS Integration Suite', () => {
@@ -79,16 +78,9 @@ describe('Real PostgreSQL RLS Integration Suite', () => {
       `);
     } catch (err) {
       isDbAvailable = false;
-      const msg = err instanceof Error ? err.message : String(err);
-      if (process.env.REQUIRE_DB === 'true') {
-        throw new Error(
-          `[RLS Integration Test Failure] Real PostgreSQL connection failed to ${DB_URL}: ${msg}.\n` +
-            'A running PostgreSQL/Supabase instance is required when REQUIRE_DB=true.',
-        );
-      }
-      console.warn(
-        `[NOTICE] Real PostgreSQL instance not reachable at ${DB_URL} (${msg}).\n` +
-          'To run real database integration tests locally, launch Supabase or PostgreSQL and provide TEST_DATABASE_URL.',
+      const code = (err as { code?: string }).code ?? 'unknown';
+      throw new Error(
+        `PostgreSQL integration setup failed (${code}). Set TEST_DATABASE_URL to a fresh disposable database.`,
       );
     }
   });

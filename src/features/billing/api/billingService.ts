@@ -419,15 +419,14 @@ export async function deleteBill(
   billId: string,
 ): Promise<{ success: boolean; error: string | null }> {
   try {
-    await supabase.from('customer_payment_allocations').delete().eq('bill_id', billId);
-    await supabase.from('sale_cost_snapshots').delete().eq('bill_id', billId);
-    await supabase.from('bill_revisions').delete().eq('bill_id', billId);
-    await supabase.from('bill_items').delete().eq('bill_id', billId);
-    await supabase.from('customer_ledger_entries').delete().eq('reference_id', billId);
-
-    const { error } = await supabase.from('bills').delete().eq('id', billId);
-    if (error) {
-      return { success: false, error: error.message };
+    const { data, error } = await supabase.rpc('delete_unpaid_cattle_feed_bill', {
+      p_bill_id: billId,
+    });
+    if (error || data !== true) {
+      return {
+        success: false,
+        error: error?.message ?? 'Bill deletion was not confirmed',
+      };
     }
     return { success: true, error: null };
   } catch (err) {

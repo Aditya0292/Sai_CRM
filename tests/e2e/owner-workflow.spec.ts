@@ -45,7 +45,7 @@ test.describe('Rushikesh / Rushi Owner Live Browser Workflow', () => {
 
     // 2. Enter credentials and click Sign In
     await page.getByLabel(/Username/i).fill('Rushikesh Desai');
-    await page.getByLabel(/Password/i).fill('8070100');
+    await page.getByLabel(/Password/i).fill('synthetic-qa-password');
     await page.getByRole('button', { name: /^Sign In$/i }).click();
 
     // 3. Dashboard loads

@@ -1,11 +1,18 @@
 import { Readable } from 'node:stream';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '@/app/providers/AuthProvider';
 import { LocaleProvider } from '@/app/providers/LocaleProvider';
 import { LoginPage } from '@/features/auth';
 import '@/lib/i18n';
+
+vi.hoisted(() => {
+  process.env.ADMIN_USERNAME = 'Rushikesh Desai';
+  process.env.ADMIN_PASSWORD = 'synthetic-qa-password';
+  process.env.AUTH_SECRET = 'synthetic-qa-signing-secret-for-mocked-tests';
+});
+
 // @ts-expect-error server.mjs is an untyped Node ESM entry point
 import { handleRequest } from '../../../server.mjs';
 
@@ -123,7 +130,7 @@ describe('Authentication & API Security Hardening', () => {
 
   it('authenticates Rushikesh Desai with valid password and accepts signed JWT on /auth/v1/user', async () => {
     const loginRes = await invokeServer('POST', '/auth/v1/token?grant_type=password', {
-      body: { username: 'Rushikesh Desai', password: '8070100' },
+      body: { username: 'Rushikesh Desai', password: 'synthetic-qa-password' },
       remoteAddress: '10.0.0.12',
     });
     expect(loginRes.status).toBe(200);
@@ -158,7 +165,7 @@ describe('Authentication & API Security Hardening', () => {
     }
 
     const blocked = await invokeServer('POST', '/auth/v1/token?grant_type=password', {
-      body: { username: 'Rushikesh Desai', password: '8070100' },
+      body: { username: 'Rushikesh Desai', password: 'synthetic-qa-password' },
       remoteAddress: attackerIp,
     });
     expect(blocked.status).toBe(429);
@@ -182,6 +189,6 @@ describe('Authentication & API Security Hardening', () => {
     expect(screen.queryByText(/Demo Credentials/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/One-Click Demo/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/owner@rushicrm\.com/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/8070100/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/synthetic-qa-password/i)).not.toBeInTheDocument();
   });
 });

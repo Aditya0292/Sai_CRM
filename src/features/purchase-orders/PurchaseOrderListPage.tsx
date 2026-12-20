@@ -177,13 +177,15 @@ export function PurchaseOrderListPage() {
                         >
                           View
                         </Link>
-                        <button
-                          type="button"
-                          onClick={() => setDeletingOrder(po)}
-                          className="text-xs font-medium text-red-600 hover:text-red-800"
-                        >
-                          Delete
-                        </button>
+                        {po.status === 'draft' && (
+                          <button
+                            type="button"
+                            onClick={() => setDeletingOrder(po)}
+                            className="text-xs font-medium text-red-600 hover:text-red-800"
+                          >
+                            {t('common.delete')}
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

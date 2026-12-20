@@ -367,7 +367,7 @@ describe('Rushikesh / Rushi (Owner) End-to-End Daily Workflow', () => {
       target: { value: 'Rushikesh Desai' },
     });
     fireEvent.change(screen.getByLabelText(/Password/i), {
-      target: { value: '8070100' },
+      target: { value: 'synthetic-qa-password' },
     });
     const signInBtn = await screen.findByRole('button', { name: /^Sign In$/i });
     fireEvent.click(signInBtn);

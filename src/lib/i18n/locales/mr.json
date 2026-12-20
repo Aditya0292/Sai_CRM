@@ -1,5 +1,29 @@
 {
   "common": {
+    "saveChanges": "बदल जतन करा",
+    "fromDate": "पासून तारीख",
+    "toDate": "पर्यंत तारीख",
+    "refresh": "अद्ययावत करा",
+    "actions": "कृती",
+    "searchPlaceholder": "शोधा…",
+    "phone": "फोन",
+    "days": "दिवस",
+    "balance": "बाकी",
+    "preparing": "तयार करत आहे…",
+    "status": "स्थिती",
+    "bags": "पोती",
+    "create": "तयार करा",
+    "queueing": "रांगेत जोडत आहे…",
+    "remove": "काढा",
+    "name": "नाव",
+    "dismiss": "बंद करा",
+    "sent": "पाठवले",
+    "clear": "साफ करा",
+    "previous": "मागील",
+    "pageOf": "पृष्ठ {{page}} / {{totalPages}}",
+    "calculating": "मोजत आहे…",
+    "launching": "सुरू करत आहे…",
+    "view": "पहा",
     "appName": "रुशी CRM",
     "loading": "लोड होत आहे…",
     "saving": "सेव्ह होत आहे…",
@@ -155,6 +179,9 @@
     "correlationId": "संदर्भ: {{id}}"
   },
   "customers": {
+    "tags": "टॅग",
+    "editCustomer": "ग्राहक संपादित करा",
+    "emptyDescription": "नोंदी सुरू करण्यासाठी ग्राहक जोडा.",
     "customer": "ग्राहक",
     "title": "ग्राहक",
     "addCustomer": "ग्राहक जोडा",
@@ -604,7 +631,12 @@
     "confirmSent": "पाठवले निश्चित करा",
     "confirmCancel": "हा संदेश रद्द करायचा का?"
   },
+  "staff": { "title": "कर्मचारी व्यवस्थापन" },
+  "reports": { "title": "अहवाल" },
+  "backups": { "title": "बॅकअप आणि पुनर्संचयित करा" },
+  "audit": { "title": "लेखापरीक्षण नोंद" },
   "settings": {
+    "title": "व्यवसाय सेटिंग्ज आणि प्रणाली संरचना",
     "messageSettingsTitle": "संदेश व व्हॉट्सॲप सेटिंग्ज",
     "recurrenceRules": "नियम व वेळापत्रक",
     "defaultReminderInterval": "डिफॉल्ट पेमेंट स्मरणपत्र अंतर (दिवस)",
@@ -672,6 +704,7 @@
     "confirmDelete": "आपण नक्की \"{{name}}\" ब्रँड हटवू इच्छिता का?"
   },
   "cards": {
+    "featuredBrandsNote": "अधिकृत भागीदार ब्रँडचे लोगो सध्या सार्वजनिक कार्डवर दाखवले आहेत.",
     "title": "डिजिटल व्हिजिटिंग कार्ड सेटिंग्ज",
     "subtitle": "आपले सार्वजनिक मोबाईल व्हिजिटिंग कार्ड, संपर्क व सेवा व्यवस्थापित करा",
     "copyLink": "कार्ड लिंक कॉपी करा",

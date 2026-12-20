@@ -2533,6 +2533,14 @@ export type Database = {
         };
         Returns: Record<string, unknown>;
       };
+      delete_unpaid_cattle_feed_bill: {
+        Args: { p_bill_id: string };
+        Returns: boolean;
+      };
+      delete_draft_purchase_order: {
+        Args: { p_order_id: string };
+        Returns: boolean;
+      };
       cancel_cattle_feed_bill: {
         Args: {
           p_business_id: string;

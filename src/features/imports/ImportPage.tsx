@@ -138,7 +138,7 @@ export function ImportPage() {
           <pre className="mt-2 overflow-x-auto rounded bg-slate-50 p-3 font-mono text-[11px] text-slate-800">
             {`Name,Phone,DOB,Area,OpeningBalance,BusinessType
 Ramesh Patil,9876543210,1985-04-12,Chikhali,1250.00,cattle_feed
-Ganesh Shinde,9823456789,1990-08-25,Shivaji Nagar,0,pvc`}
+Ganesh Shinde,9823456789,1990-08-25,Shivaji Nagar,0,cattle_feed`}
           </pre>
         </details>
       </div>

@@ -1,6 +1,17 @@
 import { describe, it, expect } from 'vitest';
+import { amountInWordsMr } from '@/lib/pdf/mahalaxmiPdf';
 
 describe('Staging Resilience: Physical A4 Print & Devanagari Typography', () => {
+  it.each([
+    [0, 'शून्य'],
+    [100, 'एकशे'],
+    [1000, 'एक हजार'],
+    [36000, 'छत्तीस हजार'],
+    [147498, 'एक लाख सत्तेचाळीस हजार चारशे अठ्ठ्याण्णव'],
+    [1000000, 'दहा लाख'],
+  ])('renders %i whole rupees in Marathi words', (rupees, words) => {
+    expect(amountInWordsMr(rupees * 100)).toBe(`रुपये ${words} फक्त.`);
+  });
   it('strictly adheres to ISO 216 A4 dimensions (595.28 x 841.89 points)', () => {
     const a4WidthPt = 595.28;
     const a4HeightPt = 841.89;
