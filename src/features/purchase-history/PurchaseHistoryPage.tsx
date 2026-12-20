@@ -99,17 +99,17 @@ export function PurchaseHistoryPage() {
   );
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+        <h1 className="workspace-title">
           {t('purchaseHistory.title')}
         </h1>
         <p className="text-sm text-gray-500">{t('purchaseHistory.subtitle')}</p>
       </div>
 
       {/* Filter Bar */}
-      <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="rounded-[1.25rem] border border-workspace-line bg-white p-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Select
             label={t('purchaseOrders.supplier')}
@@ -142,11 +142,11 @@ export function PurchaseHistoryPage() {
 
       {/* Summary KPI */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="rounded-[1.25rem] border border-workspace-line bg-white p-4">
           <span className="text-xs text-gray-500">Confirmed Volume</span>
           <p className="text-2xl font-bold text-gray-900">{totalBagsPurchased} Bags</p>
         </div>
-        <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="rounded-[1.25rem] border border-workspace-line bg-white p-4">
           <span className="text-xs text-gray-500">Total Inward Purchase Cost</span>
           <p className="text-primary-700 text-2xl font-bold">
             {formatPaise(totalCostPaise)}
@@ -165,7 +165,7 @@ export function PurchaseHistoryPage() {
           description={t('purchaseHistory.noHistory')}
         />
       ) : (
-        <div className="w-full overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div className="w-full overflow-x-auto rounded-[1.25rem] border border-workspace-line bg-white">
           <table className="w-full min-w-[920px] divide-y divide-gray-200 text-sm">
             <thead className="bg-gray-50 text-left text-xs uppercase tracking-wider text-gray-500">
               <tr>

@@ -101,7 +101,7 @@ export function CustomerListPage() {
       {/* Page Header & Primary Actions */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="workspace-title">
             {t('customers.title')}
           </h1>
           <p className="text-sm text-slate-500">
@@ -144,7 +144,7 @@ export function CustomerListPage() {
       )}
 
       {/* Search Toolbar */}
-      <div className="rounded-card border border-slate-200 bg-white p-4 shadow-card">
+      <div className="rounded-[1.25rem] border border-workspace-line bg-white p-4">
         <Input
           label=""
           value={search}
@@ -172,8 +172,9 @@ export function CustomerListPage() {
       ) : (
         <>
           {/* Desktop Table View */}
-          <div className="hidden overflow-hidden rounded-card border border-slate-200 bg-white shadow-card md:block">
-            <table className="w-full text-left text-sm text-slate-600">
+          <div className="hidden overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm text-slate-600">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
                 <tr>
                   <th scope="col" className="px-6 py-3.5">
@@ -241,6 +242,7 @@ export function CustomerListPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Mobile Card List View */}
@@ -249,7 +251,7 @@ export function CustomerListPage() {
               <div
                 key={c.id}
                 onClick={() => navigate(`/customers/${c.id}`)}
-                className="cursor-pointer rounded-card border border-slate-200 bg-white p-4 shadow-card active:bg-slate-50"
+                className="cursor-pointer rounded-[1.25rem] border border-workspace-line bg-white p-4 active:bg-slate-50"
               >
                 <div className="flex items-center justify-between">
                   <h3 className="font-bold text-slate-900">{c.name}</h3>
@@ -290,7 +292,7 @@ export function CustomerListPage() {
           </div>
 
           {customers.length > visibleCount && (
-            <div className="flex items-center justify-between rounded-card border border-slate-200 bg-white px-6 py-3 shadow-card">
+            <div className="flex items-center justify-between rounded-[1.25rem] border border-workspace-line bg-white px-6 py-3">
               <span className="text-xs text-slate-500">
                 Showing {visibleCount} of {customers.length} customers
               </span>

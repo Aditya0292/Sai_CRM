@@ -293,7 +293,7 @@ export function CreateBillPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="workspace-title">
           {isEditMode ? 'Edit Bill' : t('bills.createBill')}
         </h1>
         <p className="text-sm text-slate-500">
@@ -322,7 +322,7 @@ export function CreateBillPage() {
           )}
 
           {/* Customer & Date Selection */}
-          <div className="grid grid-cols-1 gap-4 rounded-card border border-slate-200 bg-white p-6 shadow-card md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 rounded-[1.25rem] border border-workspace-line bg-white p-6 md:grid-cols-3">
             <div>
               <Select
                 label={t('customers.customer')}
@@ -363,7 +363,7 @@ export function CreateBillPage() {
           </div>
 
           {/* Line Items Card */}
-          <div className="space-y-4 rounded-card border border-slate-200 bg-white p-6 shadow-card">
+          <div className="space-y-4 rounded-[1.25rem] border border-workspace-line bg-white p-6">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h2 className="text-base font-semibold text-slate-900">
                 {t('bills.items')}
@@ -545,7 +545,7 @@ export function CreateBillPage() {
           </div>
 
           {/* Totals & Payment Summary Card */}
-          <div className="grid grid-cols-1 gap-6 rounded-card border border-slate-200 bg-white p-6 shadow-card md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 rounded-[1.25rem] border border-workspace-line bg-white p-6 md:grid-cols-2">
             <div>
               <label className="block text-sm font-medium text-slate-700">
                 {t('customers.notes')}

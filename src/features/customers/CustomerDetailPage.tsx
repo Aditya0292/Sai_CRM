@@ -280,11 +280,11 @@ export function CustomerDetailPage() {
       </div>
 
       {/* Main Profile Summary Header */}
-      <div className="rounded-card border border-slate-200 bg-white p-6 shadow-card">
+      <div className="rounded-[1.25rem] border border-workspace-line bg-white p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h1 className="workspace-title">
                 {customer.name}
               </h1>
               {isOptedOut && (
@@ -320,7 +320,7 @@ export function CustomerDetailPage() {
       {activeTab === 'ledger' ? (
         <div className="space-y-4">
           {/* Date Filter & Export Actions */}
-          <div className="flex flex-col gap-4 rounded-card border border-slate-200 bg-white p-5 shadow-card lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-4 rounded-[1.25rem] border border-workspace-line bg-white p-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Input
                 label="From Date"
@@ -382,14 +382,14 @@ export function CustomerDetailPage() {
           )}
 
           {ledgerLoading ? (
-            <div className="flex h-40 items-center justify-center rounded-card border border-slate-200 bg-white">
+            <div className="flex h-40 items-center justify-center rounded-[1.25rem] border border-workspace-line bg-white">
               <LoadingSpinner />
             </div>
           ) : statement ? (
             <>
               {/* Account Summary Cards */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-card border border-slate-200 bg-white p-4 shadow-card">
+                <div className="rounded-[1.25rem] border border-workspace-line bg-white p-4">
                   <span className="text-xs font-semibold uppercase text-slate-400">
                     Opening Balance
                   </span>
@@ -397,7 +397,7 @@ export function CustomerDetailPage() {
                     {formatPaise(statement.openingBalancePaise)}
                   </p>
                 </div>
-                <div className="rounded-card border border-slate-200 bg-white p-4 shadow-card">
+                <div className="rounded-[1.25rem] border border-workspace-line bg-white p-4">
                   <span className="text-xs font-semibold uppercase text-slate-400">
                     Total Purchases
                   </span>
@@ -405,7 +405,7 @@ export function CustomerDetailPage() {
                     {formatPaise(statement.totalDebitPaise)}
                   </p>
                 </div>
-                <div className="rounded-card border border-slate-200 bg-white p-4 shadow-card">
+                <div className="rounded-[1.25rem] border border-workspace-line bg-white p-4">
                   <span className="text-xs font-semibold uppercase text-slate-400">
                     Payments Received
                   </span>
@@ -424,7 +424,7 @@ export function CustomerDetailPage() {
               </div>
 
               {/* Ledger Table */}
-              <div className="overflow-x-auto rounded-card border border-slate-200 bg-white shadow-card">
+              <div className="overflow-x-auto rounded-[1.25rem] border border-workspace-line bg-white">
                 <table className="w-full text-left text-sm text-slate-700">
                   <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
                     <tr>
@@ -493,7 +493,7 @@ export function CustomerDetailPage() {
       ) : (
         <div className="space-y-6">
           {/* Profile Metadata Card */}
-          <div className="rounded-card border border-slate-200 bg-white p-6 shadow-card">
+          <div className="rounded-[1.25rem] border border-workspace-line bg-white p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-900">Customer Profile</h2>
               <Button
@@ -540,7 +540,7 @@ export function CustomerDetailPage() {
           </div>
 
           {/* Call Notes & Promise to Pay Follow-ups */}
-          <div className="space-y-6 rounded-card border border-slate-200 bg-white p-6 shadow-card">
+          <div className="space-y-6 rounded-[1.25rem] border border-workspace-line bg-white p-6">
             <h2 className="text-lg font-bold text-slate-900">
               {t('customers.callNotes')}
             </h2>

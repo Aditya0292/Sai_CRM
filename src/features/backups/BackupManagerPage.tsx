@@ -158,7 +158,7 @@ export const BackupManagerPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="workspace-title">
             {t('backups.title', 'Backup & Restore Integrity Manager')} / डेटा बॅकअप व
             पुनर्प्राप्ती
           </h1>
@@ -201,7 +201,7 @@ export const BackupManagerPage: React.FC = () => {
       {/* Health Overview Cards */}
       {health && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-          <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+          <div className="rounded-[1.25rem] border border-workspace-line bg-white p-5">
             <span className="text-xs font-semibold uppercase text-gray-400">
               Health Status
             </span>
@@ -222,7 +222,7 @@ export const BackupManagerPage: React.FC = () => {
             )}
           </div>
 
-          <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+          <div className="rounded-[1.25rem] border border-workspace-line bg-white p-5">
             <span className="text-xs font-semibold uppercase text-gray-400">
               Latest Verified Backup
             </span>
@@ -240,7 +240,7 @@ export const BackupManagerPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+          <div className="rounded-[1.25rem] border border-workspace-line bg-white p-5">
             <span className="text-xs font-semibold uppercase text-gray-400">
               Daily Backups (30d)
             </span>
@@ -252,7 +252,7 @@ export const BackupManagerPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+          <div className="rounded-[1.25rem] border border-workspace-line bg-white p-5">
             <span className="text-xs font-semibold uppercase text-gray-400">
               Monthly Archives (12m)
             </span>
@@ -267,7 +267,7 @@ export const BackupManagerPage: React.FC = () => {
       )}
 
       {/* Backup Artifacts Table */}
-      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
           <h3 className="font-semibold text-gray-900">Backup Artifacts Registry</h3>
           <span className="text-xs text-gray-400">Total: {artifacts.length}</span>
@@ -377,7 +377,7 @@ export const BackupManagerPage: React.FC = () => {
       </div>
 
       {/* Restore Runs History */}
-      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
         <div className="border-b border-gray-200 px-6 py-4">
           <h3 className="font-semibold text-gray-900">Isolated Restoration Test Runs</h3>
           <p className="text-xs text-gray-500">

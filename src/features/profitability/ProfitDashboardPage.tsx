@@ -114,11 +114,11 @@ export function ProfitDashboardPage() {
       : '0.0';
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="workspace-title">
             {t('profitability.title')}
           </h1>
           <p className="text-sm text-gray-500">{t('profitability.subtitle')}</p>
@@ -146,7 +146,7 @@ export function ProfitDashboardPage() {
       </div>
 
       {/* Date Filter */}
-      <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="rounded-[1.25rem] border border-workspace-line bg-white p-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
             label={t('common.fromDate', 'From Date')}
@@ -223,13 +223,14 @@ export function ProfitDashboardPage() {
           </div>
 
           {/* Product Margins Table */}
-          <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
             <div className="border-b border-gray-200 bg-gray-50 px-6 py-4">
               <h2 className="text-sm font-semibold text-gray-900">
                 {t('profitability.productMargins')}
               </h2>
             </div>
-            <table className="min-w-full divide-y divide-gray-200 text-sm">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200 text-sm">
               <thead className="bg-gray-50 text-left text-xs uppercase tracking-wider text-gray-500">
                 <tr>
                   <th className="px-6 py-3">{t('profitability.productName')}</th>
@@ -281,6 +282,7 @@ export function ProfitDashboardPage() {
                 )}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}

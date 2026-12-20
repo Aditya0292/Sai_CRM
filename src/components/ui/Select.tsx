@@ -26,7 +26,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
   const errorId = `${id}-error`;
 
   return (
-    <div className="flex flex-col gap-1.5">
+      <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium text-gray-700">
         {label}
         {required && (
@@ -44,7 +44,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         className={clsx(
-          'min-h-touch appearance-none rounded-lg border bg-white px-3 py-2 pr-8 text-sm text-gray-900',
+            'min-h-touch min-w-0 rounded-xl border bg-white px-3 py-2 text-base text-workspace-ink md:text-sm',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1',
           'disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400',
           error ? 'border-red-500 focus-visible:ring-red-500' : 'border-gray-300',

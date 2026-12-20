@@ -5,6 +5,14 @@
 @layer base {
   /* Design tokens as CSS custom properties */
   :root {
+    --workspace-canvas: #efede8;
+    --workspace-line: #e9e3da;
+    --workspace-ink: #26211d;
+    --workspace-muted: #675e55;
+    --workspace-accent: #8b411d;
+    --workspace-accent-soft: #f8e4d4;
+    --workspace-dark: #2c211b;
+    --workspace-on-dark: #e7cbb7;
     /* Spacing */
     --sidebar-width: 260px;
     --topbar-height: 64px;
@@ -67,6 +75,59 @@
 }
 
 @layer components {
+  .workspace-panel {
+    @apply rounded-[1.25rem] border border-workspace-line bg-white p-4 sm:p-5;
+  }
+
+  .workspace-title {
+    @apply break-words text-2xl font-semibold leading-tight tracking-tight text-workspace-ink sm:text-3xl;
+  }
+
+  .workspace-content {
+    padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .workspace-content main {
+    min-inline-size: 0;
+  }
+
+  .workspace-content table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .workspace-content thead {
+    @apply bg-workspace-canvas text-workspace-muted;
+  }
+
+  .workspace-content :is(input, select, textarea) {
+    max-inline-size: 100%;
+  }
+
+  @media (max-width: 767px) {
+    .workspace-content {
+      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .workspace-content table :is(th, td) {
+      padding-inline: 0.75rem;
+    }
+
+    .workspace-mobile-nav {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  }
+
+  .workspace-button {
+    @apply inline-flex min-h-touch items-center justify-center gap-1.5 rounded-full border border-workspace-line bg-white px-3 py-2 text-center text-sm font-semibold transition-colors hover:bg-workspace-canvas;
+  }
+
+  .workspace-button-primary {
+    @apply border-workspace-dark bg-workspace-dark text-white hover:bg-workspace-ink;
+  }
+
+  .workspace-button-accent {
+    @apply border-transparent bg-workspace-accentSoft text-workspace-accent hover:border-workspace-accent;
+  }
   /* Screen reader only utility */
   .sr-only {
     position: absolute;

@@ -113,7 +113,7 @@ export function MobileNav() {
     <>
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="fixed bottom-0 left-0 right-0 z-30 flex h-16 items-center justify-around border-t border-slate-200 bg-white/95 backdrop-blur md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-30 flex h-16 items-center justify-around border-t border-workspace-line bg-workspace-canvas md:hidden"
       >
         {primaryItems.map((item) => (
           <NavLink
@@ -124,8 +124,8 @@ export function MobileNav() {
               clsx(
                 'flex min-h-touch flex-1 flex-col items-center justify-center py-1 text-xs font-medium transition-colors',
                 isActive
-                  ? 'font-bold text-brand-600'
-                  : 'text-slate-500 hover:text-slate-900',
+                  ? 'font-bold text-workspace-accent'
+                  : 'text-workspace-muted hover:text-workspace-ink',
               )
             }
           >
@@ -185,9 +185,9 @@ export function MobileNav() {
                   onClick={() => setIsMoreOpen(false)}
                   className={({ isActive }) =>
                     clsx(
-                      'flex min-h-touch items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                      'flex min-h-touch items-center justify-between rounded-full px-3 py-2.5 text-sm font-medium transition-colors',
                       isActive
-                        ? 'bg-brand-50 font-semibold text-brand-700'
+                        ? 'bg-workspace-dark font-semibold text-white'
                         : 'text-slate-700 hover:bg-slate-100',
                     )
                   }
@@ -198,11 +198,6 @@ export function MobileNav() {
                     </span>
                     <span>{t(item.labelKey)}</span>
                   </div>
-                  {item.stage && item.stage > 1 && (
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-normal text-slate-400">
-                      S{item.stage}
-                    </span>
-                  )}
                 </NavLink>
               ))}
             </div>

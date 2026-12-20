@@ -86,7 +86,7 @@ export const SettingsPage: React.FC = () => {
     <div className="max-w-4xl space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+        <h1 className="workspace-title">
           {t('settings.title', 'Business Settings & System Configuration')} / प्रणाली व
           व्यवसाय सेटिंग्ज
         </h1>
@@ -170,7 +170,7 @@ export const SettingsPage: React.FC = () => {
         >
           {/* Tab 1: Banking & UPI */}
           {activeTab === 'banking' && (
-            <div className="space-y-4 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="space-y-4 rounded-[1.25rem] border border-workspace-line bg-white p-6">
               <h3 className="border-b pb-2 text-base font-semibold text-gray-900">
                 Bank Account & UPI Details (Injected on Commercial Bills & Khate Utara)
               </h3>
@@ -246,7 +246,7 @@ export const SettingsPage: React.FC = () => {
 
           {/* Tab 2: Document Footers */}
           {activeTab === 'footers' && (
-            <div className="space-y-4 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="space-y-4 rounded-[1.25rem] border border-workspace-line bg-white p-6">
               <h3 className="border-b pb-2 text-base font-semibold text-gray-900">
                 Document Footer & Terms (Printed on Bills & Statements)
               </h3>
@@ -287,7 +287,7 @@ export const SettingsPage: React.FC = () => {
 
           {/* Tab 3: Reminders & Alerts */}
           {activeTab === 'reminders' && (
-            <div className="space-y-4 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="space-y-4 rounded-[1.25rem] border border-workspace-line bg-white p-6">
               <h3 className="border-b pb-2 text-base font-semibold text-gray-900">
                 Automated Operational Thresholds & Follow-Up Recurrence
               </h3>
@@ -345,7 +345,7 @@ export const SettingsPage: React.FC = () => {
 
           {/* Tab 4: Messaging Mode */}
           {activeTab === 'messaging' && (
-            <div className="space-y-4 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="space-y-4 rounded-[1.25rem] border border-workspace-line bg-white p-6">
               <h3 className="border-b pb-2 text-base font-semibold text-gray-900">
                 WhatsApp & Messaging Dispatch Mode
               </h3>

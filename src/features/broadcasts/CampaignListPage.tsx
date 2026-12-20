@@ -86,7 +86,7 @@ export function CampaignListPage() {
     <div className="space-y-6">
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="workspace-title">
             {t('broadcasts.title', 'Marketing & Festival Campaigns')}
           </h1>
           <p className="mt-1 text-sm text-slate-600">

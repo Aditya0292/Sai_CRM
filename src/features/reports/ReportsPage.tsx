@@ -140,7 +140,7 @@ export const ReportsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="workspace-title">
             {t('reports.title', 'Financial & Operational Reports')} / आर्थिक अहवाल
           </h1>
           <p className="text-sm text-gray-500">
@@ -190,7 +190,7 @@ export const ReportsPage: React.FC = () => {
       </div>
 
       {/* Controls & Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[1.25rem] border border-workspace-line bg-white p-4">
         {activeTab === 'sales_collections' ? (
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm font-medium text-gray-700">Period:</span>
@@ -275,7 +275,7 @@ export const ReportsPage: React.FC = () => {
         <div className="space-y-6">
           {/* Summary Metric Cards */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-            <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="rounded-[1.25rem] border border-workspace-line bg-white p-5">
               <span className="text-xs font-semibold uppercase text-gray-400">
                 Total Sales
               </span>
@@ -290,7 +290,7 @@ export const ReportsPage: React.FC = () => {
               </span>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="rounded-[1.25rem] border border-workspace-line bg-white p-5">
               <span className="text-xs font-semibold uppercase text-gray-400">
                 Total Collections
               </span>
@@ -305,7 +305,7 @@ export const ReportsPage: React.FC = () => {
               </span>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="rounded-[1.25rem] border border-workspace-line bg-white p-5">
               <span className="text-xs font-semibold uppercase text-gray-400">
                 Net Cashflow
               </span>
@@ -326,7 +326,7 @@ export const ReportsPage: React.FC = () => {
               </span>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="rounded-[1.25rem] border border-workspace-line bg-white p-5">
               <span className="text-xs font-semibold uppercase text-gray-400">
                 Reconciliation Ratio
               </span>
@@ -342,7 +342,7 @@ export const ReportsPage: React.FC = () => {
           </div>
 
           {/* Breakdown Table */}
-          <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
             <div className="border-b border-gray-200 px-6 py-4">
               <h3 className="font-semibold text-gray-900">Daily Ledger Breakdown</h3>
             </div>
@@ -428,7 +428,7 @@ export const ReportsPage: React.FC = () => {
         <div className="space-y-6">
           {/* Overdue Summary Cards */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="rounded-[1.25rem] border border-workspace-line bg-white p-5">
               <span className="text-xs font-semibold uppercase text-gray-400">
                 Total Outstanding
               </span>
@@ -443,7 +443,7 @@ export const ReportsPage: React.FC = () => {
               </span>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="rounded-[1.25rem] border border-workspace-line bg-white p-5">
               <span className="text-xs font-semibold uppercase text-gray-400">
                 Debtor Count
               </span>
@@ -455,7 +455,7 @@ export const ReportsPage: React.FC = () => {
               </span>
             </div>
 
-            <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="rounded-[1.25rem] border border-workspace-line bg-white p-5">
               <span className="text-xs font-semibold uppercase text-gray-400">
                 Severe Overdue (&gt;30 Days)
               </span>
@@ -469,7 +469,7 @@ export const ReportsPage: React.FC = () => {
           </div>
 
           {/* Debtors List Table */}
-          <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
             <div className="border-b border-gray-200 px-6 py-4">
               <h3 className="font-semibold text-gray-900">Overdue Debtors Aging Table</h3>
             </div>

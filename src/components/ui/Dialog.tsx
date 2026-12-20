@@ -66,7 +66,7 @@ export function Dialog({
       ref={dialogRef}
       aria-labelledby="dialog-title"
       className={clsx(
-        'w-full max-w-lg rounded-card bg-white p-0 shadow-xl',
+        'mx-auto my-auto max-h-[85dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-[1.25rem] border border-workspace-line bg-white p-0 shadow-xl',
         'backdrop:bg-black/50',
         'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95',
         className,
@@ -74,7 +74,7 @@ export function Dialog({
       onCancel={handleCancel}
       onClick={handleBackdropClick}
     >
-      <div className="flex flex-col gap-4 p-6" onClick={(e) => e.stopPropagation()}>
+      <div className="flex min-w-0 flex-col gap-4 p-4 sm:p-6" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between">
           <h2 id="dialog-title" className="text-lg font-semibold text-gray-900">
@@ -107,7 +107,7 @@ export function Dialog({
 
         {/* Actions */}
         {actions && (
-          <div className="flex items-center justify-end gap-3 pt-2">{actions}</div>
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-workspace-line pt-3">{actions}</div>
         )}
       </div>
     </dialog>

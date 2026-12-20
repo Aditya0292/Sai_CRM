@@ -12,8 +12,8 @@ import { SidebarNav } from './SidebarNav';
 import { TopBar } from './TopBar';
 import { MobileNav } from './MobileNav';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
+import { Dialog } from '@/components/ui/Dialog';
 import { registerServiceWorker, applyUpdate, type PwaUpdateState } from '@/lib/pwa';
-import clsx from 'clsx';
 
 export interface AppShellProps {
   children: ReactNode;
@@ -34,7 +34,7 @@ export function AppShell({ children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col bg-workspace-canvas text-workspace-ink">
       {/* Offline Banner */}
       <OfflineBanner />
 
@@ -55,38 +55,29 @@ export function AppShell({ children }: AppShellProps) {
         </aside>
       )}
 
-      <div className="flex flex-1">
+      <div className="mx-auto flex w-full max-w-[1680px] flex-1 items-start">
         {/* Desktop Persistent Sidebar */}
         <SidebarNav />
 
         {/* Mobile Sidebar Overlay */}
         {mobileMenuOpen && (
-          <div
-            className="fixed inset-0 z-40 flex md:hidden"
-            role="dialog"
-            aria-modal="true"
+          <Dialog
+            open
+            onClose={() => setMobileMenuOpen(false)}
+            title={t('nav.more')}
+            className="mx-auto my-auto w-[calc(100%-2rem)] max-w-sm md:hidden"
           >
-            <div
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm"
-              onClick={() => setMobileMenuOpen(false)}
-              aria-hidden="true"
-            />
-            <div className="relative flex w-4/5 max-w-xs flex-col bg-white shadow-2xl">
-              <SidebarNav />
-            </div>
-          </div>
+            <SidebarNav inDrawer onNavigate={() => setMobileMenuOpen(false)} />
+          </Dialog>
         )}
 
         {/* Main Content Area */}
-        <div className="flex flex-1 flex-col overflow-hidden pb-16 md:pb-0">
+        <div className="workspace-content flex min-w-0 flex-1 flex-col">
           <TopBar onOpenMobileMenu={() => setMobileMenuOpen(true)} />
 
           <main
             role="main"
-            className={clsx(
-              'flex-1 overflow-y-auto px-4 py-6 md:px-8',
-              'mx-auto w-full max-w-content',
-            )}
+            className="mx-auto w-full min-w-0 max-w-content flex-1 px-3 pb-8 pt-5 sm:px-5 lg:px-7"
           >
             {children}
           </main>

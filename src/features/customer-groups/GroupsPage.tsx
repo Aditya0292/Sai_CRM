@@ -108,7 +108,7 @@ export function GroupsPage() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="workspace-title">
           {t('customerGroups.title')}
         </h1>
         <p className="text-sm text-slate-500">
@@ -136,7 +136,7 @@ export function GroupsPage() {
             {groups.map((g) => (
               <div
                 key={g.id}
-                className="flex flex-col justify-between rounded-card border border-slate-200 bg-white p-5 shadow-card"
+                className="flex flex-col justify-between rounded-[1.25rem] border border-workspace-line bg-white p-5"
               >
                 <div>
                   <div className="flex items-center justify-between">

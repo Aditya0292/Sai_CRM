@@ -58,7 +58,7 @@ export const AuditLogPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="workspace-title">
             {t('audit.title', 'Security & Compliance Audit Log')} / सुरक्षा व बदल नोंदवही
           </h1>
           <p className="text-sm text-gray-500">
@@ -80,7 +80,7 @@ export const AuditLogPage: React.FC = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center gap-3 rounded-[1.25rem] border border-workspace-line bg-white p-4">
         <div className="min-w-[200px] flex-1">
           <input
             type="text"
@@ -120,7 +120,7 @@ export const AuditLogPage: React.FC = () => {
       </div>
 
       {/* Audit Events Table */}
-      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
           <h3 className="font-semibold text-gray-900">Audit Trail Events</h3>
           <span className="text-xs text-gray-400">Total: {events.length}</span>

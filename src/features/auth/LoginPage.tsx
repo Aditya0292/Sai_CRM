@@ -47,24 +47,28 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-slate-50 py-12 sm:px-6 lg:px-8">
-      <div className="absolute right-4 top-4 flex items-center gap-2">
-        <DownloadAppActions variant="topbar" />
-        <LanguageSelector />
-      </div>
-
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-xl font-bold text-white shadow-md">
-          RC
+    <div className="public-workspace flex min-h-dvh items-center justify-center bg-workspace-canvas text-workspace-ink">
+      <main className="grid w-full max-w-4xl overflow-visible rounded-[1.5rem] border border-workspace-line bg-white md:grid-cols-[1fr_1.15fr]">
+        <div className="flex min-w-0 flex-col justify-between gap-8 rounded-t-[1.5rem] bg-workspace-dark p-5 text-white sm:p-8 md:rounded-l-[1.5rem] md:rounded-tr-none md:p-10">
+          <div className="flex items-center gap-3">
+            <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-workspace-accentSoft text-sm font-bold text-workspace-accent">
+              RC
+            </span>
+            <span className="font-semibold">{t('common.appName')}</span>
+          </div>
+          <div>
+            <p className="max-w-xs text-2xl font-semibold leading-tight tracking-tight sm:text-3xl md:text-4xl">
+              {t('auth.firmName')}
+            </p>
+            <p className="mt-2 text-sm text-workspace-onDark">{t('dashboard.workspace')}</p>
+          </div>
         </div>
-        <h2 className="mt-4 text-center text-2xl font-bold tracking-tight text-slate-900">
-          {t('common.appName')}
-        </h2>
-        <p className="mt-1 text-center text-sm text-slate-500">{t('auth.signIn')}</p>
-      </div>
 
-      <div className="mt-8 px-4 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="rounded-card border border-slate-200 bg-white px-6 py-8 shadow-card sm:px-10">
+        <div className="min-w-0 space-y-5 p-5 sm:p-8 md:p-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="workspace-title">{t('auth.signIn')}</h1>
+            <LanguageSelector />
+          </div>
           {error && (
             <div
               role="alert"
@@ -77,7 +81,7 @@ export function LoginPage() {
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
             <Input
               type="text"
-              label="Username"
+              label={t('auth.username')}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
@@ -107,11 +111,11 @@ export function LoginPage() {
             </div>
           </form>
 
-          <div className="mt-4 border-t border-slate-100 pt-4">
+          <div className="border-t border-workspace-line pt-4">
             <DownloadAppActions />
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

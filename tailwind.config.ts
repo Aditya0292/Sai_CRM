@@ -5,6 +5,16 @@ export default {
   theme: {
     extend: {
       colors: {
+        workspace: {
+          canvas: 'var(--workspace-canvas)',
+          line: 'var(--workspace-line)',
+          ink: 'var(--workspace-ink)',
+          muted: 'var(--workspace-muted)',
+          accent: 'var(--workspace-accent)',
+          accentSoft: 'var(--workspace-accent-soft)',
+          dark: 'var(--workspace-dark)',
+          onDark: 'var(--workspace-on-dark)',
+        },
         // Brand accent — calm business blue
         brand: {
           50: '#eff6ff',

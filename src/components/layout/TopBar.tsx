@@ -5,11 +5,9 @@
 
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/app/providers/AuthProvider';
-import { BusinessSelector } from './BusinessSelector';
 import { LanguageSelector } from './LanguageSelector';
 import { UserMenu } from './UserMenu';
 import { DownloadAppActions } from '@/components/ui/DownloadAppActions';
-import clsx from 'clsx';
 
 export interface TopBarProps {
   onOpenMobileMenu?: () => void;
@@ -26,12 +24,10 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
   return (
     <header
       role="banner"
-      className={clsx(
-        'sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b-2 border-emerald-400/70 bg-white/95 px-4 backdrop-blur transition-colors md:px-6',
-      )}
+      className="sticky top-0 z-20 flex min-h-16 w-full items-center justify-between gap-2 border-b border-workspace-line bg-workspace-canvas px-3 sm:px-5 lg:px-7"
     >
       {/* Left: Mobile hamburger + greeting */}
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-2">
         {onOpenMobileMenu && (
           <button
             type="button"
@@ -56,20 +52,16 @@ export function TopBar({ onOpenMobileMenu }: TopBarProps) {
           </button>
         )}
 
-        <div className="hidden items-center gap-2.5 sm:flex">
-          <h1 className="text-sm font-semibold text-slate-800">
-            {t('shell.greeting', { name: userName })}
-          </h1>
-          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-            🌾 Cattle Feed
-          </span>
-        </div>
+        <span className="truncate text-sm font-semibold text-workspace-ink">
+          {t('shell.greeting', { name: userName })}
+        </span>
       </div>
 
       {/* Right: Download App, Business Selector, Language Selector, User Menu */}
-      <div className="flex items-center gap-2 sm:gap-3">
-        <DownloadAppActions variant="topbar" />
-        <BusinessSelector />
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="hidden lg:block">
+          <DownloadAppActions variant="topbar" />
+        </div>
         <LanguageSelector />
         <UserMenu />
       </div>

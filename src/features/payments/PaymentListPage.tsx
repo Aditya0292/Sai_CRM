@@ -64,7 +64,7 @@ export function PaymentListPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="workspace-title">
             {t('payments.title')}
           </h1>
           <p className="text-sm text-slate-500">
@@ -94,7 +94,7 @@ export function PaymentListPage() {
       </div>
 
       {/* Payments Table */}
-      <div className="overflow-hidden rounded-card border border-slate-200 bg-white shadow-card">
+      <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
         {loading ? (
           <div className="flex justify-center py-12">
             <LoadingSpinner size="lg" />

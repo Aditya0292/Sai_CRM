@@ -56,7 +56,7 @@ export function QrRegistrationsListPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="workspace-title">
           {t('qr.title')}
         </h1>
         <p className="text-sm text-slate-500">
@@ -72,8 +72,9 @@ export function QrRegistrationsListPage() {
           description="Customers who scan your business QR code and register will appear here for verification."
         />
       ) : (
-        <div className="overflow-hidden rounded-card border border-slate-200 bg-white shadow-card">
-          <table className="w-full text-left text-sm text-slate-600">
+        <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm text-slate-600">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
               <tr>
                 <th scope="col" className="px-6 py-3.5">
@@ -130,6 +131,7 @@ export function QrRegistrationsListPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>

@@ -223,7 +223,7 @@ export function BillDetailPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="workspace-title">
               {bill.bill_number}
             </h1>
             <StatusBadge
@@ -335,7 +335,7 @@ export function BillDetailPage() {
       )}
 
       {/* Customer Info & Metadata Card */}
-      <div className="grid grid-cols-1 gap-6 rounded-card border border-slate-200 bg-white p-6 shadow-card md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 rounded-[1.25rem] border border-workspace-line bg-white p-6 md:grid-cols-3">
         <div>
           <span className="text-xs font-semibold uppercase text-slate-400">
             {t('customers.customer')}
@@ -385,11 +385,12 @@ export function BillDetailPage() {
       )}
 
       {/* Line Items Table */}
-      <div className="overflow-hidden rounded-card border border-slate-200 bg-white shadow-card">
+      <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
         <div className="border-b border-slate-200 px-6 py-4">
           <h2 className="text-base font-semibold text-slate-900">{t('bills.items')}</h2>
         </div>
-        <table className="w-full text-left text-sm text-slate-600">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm text-slate-600">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
             <tr>
               <th className="px-6 py-3">#</th>
@@ -455,6 +456,7 @@ export function BillDetailPage() {
             </tr>
           </tfoot>
         </table>
+        </div>
       </div>
 
       {/* Cancellation Dialog */}

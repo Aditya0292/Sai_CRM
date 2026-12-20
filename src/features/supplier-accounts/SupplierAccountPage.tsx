@@ -104,11 +104,11 @@ export function SupplierAccountPage() {
   const selectedSupplier = suppliers.find((s) => s.id === selectedSupplierId);
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="workspace-title">
             {t('supplierLedger.title')}
           </h1>
           <p className="text-sm text-gray-500">{t('supplierLedger.paymentNotice')}</p>
@@ -125,7 +125,7 @@ export function SupplierAccountPage() {
       </div>
 
       {/* Filter Bar */}
-      <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="rounded-[1.25rem] border border-workspace-line bg-white p-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Select
             label={t('purchaseOrders.supplier')}
@@ -187,13 +187,14 @@ export function SupplierAccountPage() {
           </div>
 
           {/* Ledger Table */}
-          <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
             <div className="border-b border-gray-200 bg-gray-50 px-6 py-4">
               <h2 className="text-sm font-semibold text-gray-900">
                 {selectedSupplier?.name} — Account Ledger
               </h2>
             </div>
-            <table className="min-w-full divide-y divide-gray-200 text-sm">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200 text-sm">
               <thead className="bg-gray-50 text-left text-xs uppercase tracking-wider text-gray-500">
                 <tr>
                   <th className="px-6 py-3">Date</th>
@@ -239,6 +240,7 @@ export function SupplierAccountPage() {
                 )}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}

@@ -239,10 +239,10 @@ export function CreatePurchaseOrderPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="workspace-title">
             {t('purchaseOrders.createPO')}
           </h1>
           <p className="text-sm text-gray-500">{t('purchaseOrders.draftNotice')}</p>
@@ -263,7 +263,7 @@ export function CreatePurchaseOrderPage() {
         className="space-y-6"
       >
         {/* Header Details */}
-        <div className="space-y-4 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="space-y-4 rounded-[1.25rem] border border-workspace-line bg-white p-6">
           <h2 className="text-base font-semibold text-gray-900">Order Header</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Select
@@ -297,7 +297,7 @@ export function CreatePurchaseOrderPage() {
         </div>
 
         {/* Line Items */}
-        <div className="space-y-4 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="space-y-4 rounded-[1.25rem] border border-workspace-line bg-white p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-gray-900">
               {t('purchaseOrders.items')}
@@ -460,7 +460,7 @@ export function CreatePurchaseOrderPage() {
         </div>
 
         {/* Load Costs */}
-        <div className="space-y-4 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="space-y-4 rounded-[1.25rem] border border-workspace-line bg-white p-6">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-semibold text-gray-900">
@@ -555,7 +555,7 @@ export function CreatePurchaseOrderPage() {
         </div>
 
         {/* Summary Card */}
-        <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="space-y-3 rounded-[1.25rem] border border-workspace-line bg-white p-6">
           <h2 className="text-base font-semibold text-gray-900">Financial Summary</h2>
           <div className="space-y-1 text-sm">
             <div className="flex justify-between text-gray-600">

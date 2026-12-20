@@ -25,14 +25,14 @@ export type DashboardMetrics = {
   pvcBrandsCount: number;
   isBackupHealthy: boolean;
   backupWarning: string | null;
-  recentActionQueue: Array<{
-    id: string;
-    type: 'follow_up' | 'feed_alert' | 'birthday' | 'delivery';
-    title: string;
-    subtitle: string;
-    badgeText: string;
-    badgeColor: 'blue' | 'amber' | 'emerald' | 'purple';
-  }>;
+  recentActionQueue: Array<
+    { id: string } & (
+      | { type: 'follow_up'; name: string; amountPaise: number }
+      | { type: 'birthday'; name: string; phone: string }
+      | { type: 'delivery'; tripNumber: string; area: string }
+      | { type: 'feed_alert'; title: string; subtitle: string }
+    )
+  >;
 };
 
 export const dashboardService = {
@@ -80,10 +80,8 @@ export const dashboardService = {
             actionQueue.push({
               id: `bday-${c.id}`,
               type: 'birthday',
-              title: `Birthday: ${c.name}`,
-              subtitle: `Send birthday greetings (${c.display_phone})`,
-              badgeText: 'Birthday',
-              badgeColor: 'purple',
+              name: c.name,
+              phone: c.display_phone ?? '',
             });
           }
         }
@@ -207,10 +205,8 @@ export const dashboardService = {
           actionQueue.push({
             id: `fu-${c.id}`,
             type: 'follow_up',
-            title: c.name,
-            subtitle: `₹${(debt / 100).toFixed(0)} overdue balance`,
-            badgeText: 'Follow Up',
-            badgeColor: 'amber',
+            name: c.name,
+            amountPaise: debt,
           });
         }
       }
@@ -221,10 +217,8 @@ export const dashboardService = {
         actionQueue.unshift({
           id: `bday-${c.id}`,
           type: 'birthday',
-          title: `Birthday: ${c.name}`,
-          subtitle: `Send birthday greetings (${c.display_phone})`,
-          badgeText: 'Birthday',
-          badgeColor: 'purple',
+          name: c.name,
+          phone: c.display_phone ?? '',
         });
       }
     }
@@ -244,10 +238,8 @@ export const dashboardService = {
         actionQueue.push({
           id: `trip-${dt.id}`,
           type: 'delivery',
-          title: `Trip #${dt.trip_number}`,
-          subtitle: dt.area || 'Scheduled delivery trip',
-          badgeText: 'Dispatch',
-          badgeColor: 'blue',
+          tripNumber: dt.trip_number,
+          area: dt.area ?? '',
         });
       }
     }

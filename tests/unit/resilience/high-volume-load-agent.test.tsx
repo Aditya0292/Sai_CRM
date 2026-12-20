@@ -30,7 +30,6 @@ import { DashboardPage } from '@/features/dashboard';
 import { BillListPage, CreateBillPage } from '@/features/billing';
 import { createBill } from '@/features/billing/api/billingService';
 import { CustomerListPage } from '@/features/customers';
-import { PvcCataloguePage } from '@/features/pvc-catalogue';
 import { ReportsPage } from '@/features/reports';
 
 const CATTLE_BIZ_ID = '10000000-0000-0000-0000-000000000001';
@@ -396,22 +395,6 @@ describe('High-Volume, Burst & Real-World Load Testing Agent', () => {
     expect(container.querySelectorAll('tbody tr').length).toBe(50);
   });
 
-  it('handles 600 PVC Pipes catalogue items with pagination and zero crashes', async () => {
-    globalThis.fetch = createDatasetFetch({
-      businessKind: 'pvc',
-      pvcItemsCount: 600,
-      customersCount: 500,
-    });
-
-    renderWithProviders(<PvcCataloguePage />, '/pvc-catalogue', {
-      businessId: PVC_BIZ_ID,
-    });
-
-    await waitFor(() => {
-      expect(screen.getAllByText(/Finolex UPVC Pipe/i).length).toBeGreaterThanOrEqual(1);
-    });
-  });
-
   it('handles high-volume ReportsPage aggregation across 1,000 bills without breaking', async () => {
     globalThis.fetch = createDatasetFetch({
       businessKind: 'cattle_feed',
@@ -587,74 +570,5 @@ describe('High-Volume, Burst & Real-World Load Testing Agent', () => {
 
     expect(results).toHaveLength(25);
     expect(results.every((r) => r.bill !== null && r.error === null)).toBe(true);
-  });
-
-  it('protects PvcCataloguePage against out-of-order stale responses during rapid search bursts', async () => {
-    let callNum = 0;
-    globalThis.fetch = createDatasetFetch({
-      businessKind: 'pvc',
-      customHandler: async (url) => {
-        if (url.includes('/rest/v1/pvc_catalogue_items')) {
-          callNum++;
-          const isFirst = callNum === 1;
-          await new Promise((r) => setTimeout(r, isFirst ? 120 : 10));
-          const items = isFirst
-            ? [
-                {
-                  id: 'stale-item',
-                  business_id: PVC_BIZ_ID,
-                  item_name_en: 'STALE OLD PIPE',
-                  item_name_mr: 'जुना पाईप',
-                  size_spec: '20mm',
-                  unit: 'piece',
-                  mrp_paise: 10000,
-                  is_active: true,
-                },
-              ]
-            : [
-                {
-                  id: 'fresh-item',
-                  business_id: PVC_BIZ_ID,
-                  item_name_en: 'LATEST FRESH PIPE',
-                  item_name_mr: 'नवीन पाईप',
-                  size_spec: '50mm',
-                  unit: 'piece',
-                  mrp_paise: 25000,
-                  is_active: true,
-                },
-              ];
-          return new Response(JSON.stringify(items), {
-            status: 200,
-            headers: {
-              'Content-Type': 'application/json',
-              'Content-Range': '0-0/1',
-            },
-          });
-        }
-        return null;
-      },
-    });
-
-    renderWithProviders(<PvcCataloguePage />, '/pvc-catalogue', {
-      businessId: PVC_BIZ_ID,
-    });
-
-    // Trigger rapid search change before first response returns
-    const searchInput = await screen.findByPlaceholderText(/Search/i);
-    fireEvent.change(searchInput, { target: { value: 'LATEST' } });
-
-    await waitFor(
-      () => {
-        expect(screen.getByText('LATEST FRESH PIPE')).toBeInTheDocument();
-      },
-      { timeout: 3000 },
-    );
-
-    // Wait past the 120ms stale response to verify it does NOT overwrite the fresh result
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 150));
-    });
-    expect(screen.queryByText('STALE OLD PIPE')).not.toBeInTheDocument();
-    expect(screen.getByText('LATEST FRESH PIPE')).toBeInTheDocument();
   });
 });

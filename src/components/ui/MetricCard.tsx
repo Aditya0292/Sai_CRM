@@ -27,35 +27,40 @@ export function MetricCard({
     return (
       <div
         className={clsx(
-          'animate-pulse rounded-card border border-slate-200 bg-white p-5 shadow-card',
+          'workspace-panel min-h-[7.5rem] min-w-0 animate-pulse',
           className,
         )}
         aria-busy="true"
       >
-        <div className="mb-3 h-4 w-24 rounded bg-slate-200" />
-        <div className="mb-2 h-8 w-32 rounded bg-slate-200" />
-        {subtitle && <div className="h-3 w-20 rounded bg-slate-100" />}
+        <div className="mb-3 h-4 w-24 max-w-full rounded bg-workspace-line" />
+        <div className="mb-2 h-8 w-32 max-w-full rounded bg-workspace-line" />
+        {subtitle && <div className="h-3 w-20 max-w-full rounded bg-workspace-canvas" />}
       </div>
     );
   }
 
   return (
-    <div
-      className={clsx(
-        'rounded-card border border-slate-200 bg-white p-5 shadow-card transition-shadow hover:shadow-card-hover',
-        className,
-      )}
-    >
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-sm font-medium text-slate-500">{label}</span>
+    <div className={clsx('workspace-panel min-h-[7.5rem] min-w-0', className)}>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="text-sm font-medium text-workspace-muted">{label}</span>
         {icon && (
           <span className="text-xl" aria-hidden="true">
             {icon}
           </span>
         )}
       </div>
-      <div className="text-2xl font-bold tracking-tight text-slate-900">{value}</div>
-      {subtitle && <p className="mt-1 text-xs text-slate-500">{subtitle}</p>}
+      <div className="break-words text-xl font-semibold tabular-nums tracking-tight text-workspace-ink sm:text-2xl">
+        {value}
+      </div>
+      {subtitle && (
+        <p className="mt-1 flex items-baseline gap-1.5 text-xs text-workspace-muted">
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 shrink-0 rounded-full bg-workspace-accent"
+          />
+          {subtitle}
+        </p>
+      )}
     </div>
   );
 }

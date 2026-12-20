@@ -55,25 +55,21 @@ export function PublicQrRegistrationPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="absolute right-4 top-4">
-        <LanguageSelector />
-      </div>
-
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-xl font-bold text-white shadow-md">
-          RC
+    <main className="public-workspace flex min-h-dvh flex-col items-center justify-center bg-workspace-canvas text-workspace-ink">
+      <div className="w-full max-w-lg rounded-t-[1.25rem] bg-workspace-dark p-5 text-white sm:p-7">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm font-semibold text-workspace-onDark">{t('auth.firmName')}</span>
+          <LanguageSelector />
         </div>
-        <h1 className="mt-4 text-center text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           {t('qr.publicTitle')}
         </h1>
-        <p className="mt-1 text-center text-xs text-slate-500">
+        <p className="mt-2 text-sm text-workspace-onDark">
           {t('qr.publicSubtitle')}
         </p>
       </div>
 
-      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="rounded-card border border-slate-200 bg-white p-6 shadow-card sm:p-8">
+      <div className="w-full max-w-lg rounded-b-[1.25rem] border border-workspace-line bg-white p-5 sm:p-7">
           {submitted ? (
             <div className="space-y-3 py-6 text-center">
               <span className="text-5xl" aria-hidden="true">
@@ -101,7 +97,6 @@ export function PublicQrRegistrationPage() {
                 onChange={(e) => setName(e.target.value)}
                 required
                 disabled={loading}
-                placeholder="Full Name"
               />
 
               <Input
@@ -110,7 +105,7 @@ export function PublicQrRegistrationPage() {
                 onChange={(e) => setWhatsappPhone(e.target.value)}
                 required
                 disabled={loading}
-                placeholder="10-digit WhatsApp number"
+                type="tel"
               />
 
               <Input
@@ -127,7 +122,6 @@ export function PublicQrRegistrationPage() {
                 value={categoryInterest}
                 onChange={(e) => setCategoryInterest(e.target.value)}
                 disabled={loading}
-                placeholder="e.g. Cattle Feed, PVC Pipes, Drip fittings"
               />
 
               {/* Required Consent Checkbox */}
@@ -155,14 +149,13 @@ export function PublicQrRegistrationPage() {
                   loading={loading}
                   className="w-full"
                 >
-                  Submit Registration
+                  {t('qr.submitRegistration')}
                 </Button>
               </div>
             </form>
           )}
-        </div>
       </div>
-    </div>
+    </main>
   );
 }
 

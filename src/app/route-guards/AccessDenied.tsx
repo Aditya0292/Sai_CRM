@@ -10,8 +10,8 @@ export function AccessDenied() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="max-w-md text-center">
+    <main className="public-workspace flex min-h-dvh items-center justify-center bg-workspace-canvas">
+      <div className="workspace-panel w-full max-w-md text-center">
         <div className="mb-4 text-5xl" aria-hidden="true">
           🚫
         </div>
@@ -21,11 +21,11 @@ export function AccessDenied() {
         <p className="mb-6 text-slate-600">{t('auth.unauthorized')}</p>
         <button
           onClick={() => navigate('/')}
-          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+          className="workspace-button workspace-button-primary"
         >
           {t('nav.dashboard')}
         </button>
       </div>
-    </div>
+    </main>
   );
 }

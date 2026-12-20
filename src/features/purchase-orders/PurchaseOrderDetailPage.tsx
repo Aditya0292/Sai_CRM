@@ -256,14 +256,14 @@ export function PurchaseOrderDetailPage() {
   const totalBags = order.items.reduce((sum, item) => sum + item.quantity_bags, 0);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       {/* Action Bar */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center space-x-3">
           <Button variant="secondary" onClick={() => navigate('/purchase-orders')}>
             ← Back
           </Button>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="workspace-title">
             {order.order_number}
           </h1>
           <StatusBadge status={mapStatusType(order.status)} />
@@ -346,7 +346,7 @@ export function PurchaseOrderDetailPage() {
       )}
 
       {/* Main Order Card */}
-      <div className="space-y-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="space-y-6 rounded-[1.25rem] border border-workspace-line bg-white p-6">
         <div className="grid grid-cols-2 gap-4 border-b border-gray-100 pb-4 sm:grid-cols-4">
           <div>
             <span className="text-xs text-gray-500">{t('purchaseOrders.supplier')}</span>
@@ -378,7 +378,8 @@ export function PurchaseOrderDetailPage() {
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-500">
             {t('purchaseOrders.items')}
           </h2>
-          <table className="min-w-full divide-y divide-gray-200 text-sm">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200 text-sm">
             <thead className="bg-gray-50 text-left text-xs text-gray-500">
               <tr>
                 <th className="px-4 py-2">Item Description</th>
@@ -420,6 +421,7 @@ export function PurchaseOrderDetailPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
 
         {/* Load Costs Table (Only shown if rates are not hidden) */}

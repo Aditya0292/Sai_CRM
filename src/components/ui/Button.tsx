@@ -22,11 +22,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 disabled:bg-brand-300',
+    'bg-workspace-dark text-white hover:bg-workspace-ink active:bg-workspace-accent disabled:opacity-60',
   secondary:
-    'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 active:bg-gray-100 disabled:bg-gray-100 disabled:text-gray-400',
+    'border border-workspace-line bg-white text-workspace-ink hover:bg-workspace-canvas active:bg-workspace-accentSoft disabled:opacity-60',
   outline:
-    'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 active:bg-gray-100 disabled:bg-gray-100 disabled:text-gray-400',
+    'border border-workspace-line bg-white text-workspace-ink hover:bg-workspace-canvas active:bg-workspace-accentSoft disabled:opacity-60',
   destructive:
     'bg-red-600 text-white hover:bg-red-700 active:bg-red-800 disabled:bg-red-300',
   ghost:
@@ -61,7 +61,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors',
+        'inline-flex items-center justify-center gap-2 rounded-full text-center font-semibold transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2',
         'disabled:cursor-not-allowed',
         'motion-safe:transition-colors',

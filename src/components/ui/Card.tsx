@@ -12,7 +12,7 @@ export function Card({ children, className, onClick }: CardProps) {
     <div
       onClick={onClick}
       className={clsx(
-        'rounded-xl border border-gray-200 bg-white p-4 shadow-sm',
+        'rounded-[1.25rem] border border-workspace-line bg-white p-4 sm:p-5',
         className,
       )}
     >

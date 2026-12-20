@@ -101,7 +101,7 @@ export function ImportPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="workspace-title">
           {t('imports.title')}
         </h1>
         <p className="text-sm text-slate-500">
@@ -111,7 +111,7 @@ export function ImportPage() {
       </div>
 
       {/* File Upload Section */}
-      <div className="space-y-4 rounded-card border border-slate-200 bg-white p-6 shadow-card">
+      <div className="space-y-4 rounded-[1.25rem] border border-workspace-line bg-white p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
@@ -179,7 +179,7 @@ Ganesh Shinde,9823456789,1990-08-25,Shivaji Nagar,0,pvc`}
           </div>
 
           {/* Action Bar */}
-          <div className="flex items-center justify-between rounded-card border border-slate-200 bg-white p-4 shadow-card">
+          <div className="flex items-center justify-between rounded-[1.25rem] border border-workspace-line bg-white p-4">
             <div>
               <p className="text-sm font-semibold text-slate-900">
                 {preview.rows.filter((r) => r.action === 'import').length} row(s) selected
@@ -203,8 +203,9 @@ Ganesh Shinde,9823456789,1990-08-25,Shivaji Nagar,0,pvc`}
           </div>
 
           {/* Preview Table */}
-          <div className="overflow-hidden rounded-card border border-slate-200 bg-white shadow-card">
-            <table className="w-full text-left text-sm text-slate-600">
+          <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm text-slate-600">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
                 <tr>
                   <th scope="col" className="px-4 py-3">
@@ -277,6 +278,7 @@ Ganesh Shinde,9823456789,1990-08-25,Shivaji Nagar,0,pvc`}
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}

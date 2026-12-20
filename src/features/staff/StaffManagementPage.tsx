@@ -105,7 +105,7 @@ export const StaffManagementPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="workspace-title">
             {t('staff.title', 'Staff Management & Access Control')} / कर्मचारी व प्रवेश
             नियंत्रण
           </h1>
@@ -136,7 +136,7 @@ export const StaffManagementPage: React.FC = () => {
       )}
 
       {/* Staff Roster Table */}
-      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-[1.25rem] border border-workspace-line bg-white">
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
           <h3 className="font-semibold text-gray-900">Team Members Roster</h3>
           <span className="text-xs text-gray-400">Total: {members.length}</span>

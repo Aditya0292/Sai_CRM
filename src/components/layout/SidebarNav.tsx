@@ -29,7 +29,10 @@ interface NavSection {
   items: NavItem[];
 }
 
-export function SidebarNav() {
+export function SidebarNav({
+  inDrawer = false,
+  onNavigate,
+}: { inDrawer?: boolean; onNavigate?: () => void } = {}) {
   const { t } = useTranslation();
   const { activeBusiness, activeRole } = useBusiness();
   const { isOnline } = useConnection();
@@ -170,36 +173,37 @@ export function SidebarNav() {
 
   return (
     <aside
-      className="sticky top-0 z-30 hidden h-screen w-[260px] flex-col border-r border-slate-200 bg-white shadow-sidebar md:flex"
-      aria-label="Sidebar Navigation"
+      className={clsx(
+        'flex-col text-workspace-ink',
+        inDrawer
+          ? 'flex max-h-[65dvh]'
+          : 'sticky top-0 z-30 hidden h-dvh w-[12.5rem] shrink-0 border-r border-workspace-line md:flex xl:w-[14rem]',
+      )}
+      aria-label={inDrawer ? t('nav.more') : 'Sidebar Navigation'}
     >
       {/* Brand Header */}
       <div
         className={clsx(
-          'flex h-16 items-center gap-3 border-b px-5',
-          isPvc ? 'border-cyan-200 bg-cyan-50/60' : 'border-emerald-200 bg-emerald-50/60',
+          'flex min-h-16 items-center gap-2.5 border-b border-workspace-line px-3 xl:px-4',
         )}
       >
         <div
           className={clsx(
-            'flex h-9 w-9 items-center justify-center rounded-lg text-sm font-bold text-white shadow-sm',
-            isPvc ? 'bg-cyan-600' : 'bg-emerald-600',
+            'grid h-9 w-9 shrink-0 place-items-center rounded-full bg-workspace-accentSoft text-xs font-bold text-workspace-accent',
           )}
           aria-hidden="true"
         >
-          {isPvc ? 'PVC' : 'CF'}
+          RC
         </div>
         <div className="flex flex-col overflow-hidden">
           <span className="truncate text-sm font-bold tracking-tight text-slate-900">
             {t('common.appName')}
           </span>
           <span
-            className={clsx(
-              'truncate text-[11px] font-semibold',
-              isPvc ? 'text-cyan-700' : 'text-emerald-700',
-            )}
+            className="truncate text-xs text-workspace-muted"
+            title={activeBusiness?.name}
           >
-            {activeBusiness?.name ?? 'Platform'}
+            {activeBusiness?.name ?? t('business.cattleFeed')}
           </span>
         </div>
       </div>
@@ -219,7 +223,7 @@ export function SidebarNav() {
           return (
             <div key={idx} className="space-y-1">
               {section.titleKey && (
-                <div className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="px-3 text-xs font-medium text-workspace-muted">
                   {t(section.titleKey)}
                 </div>
               )}
@@ -228,29 +232,26 @@ export function SidebarNav() {
                   key={item.to}
                   to={item.to}
                   end={item.to === '/'}
+                  onClick={onNavigate}
                   className={({ isActive }) =>
                     clsx(
-                      'flex min-h-touch items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                      'flex min-h-touch items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition-colors',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
                       isActive
-                        ? isPvc
-                          ? 'border-l-4 border-cyan-600 bg-cyan-50 font-semibold text-cyan-800 shadow-sm'
-                          : 'border-l-4 border-emerald-600 bg-emerald-50 font-semibold text-emerald-800 shadow-sm'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+                        ? 'bg-workspace-dark font-semibold text-white'
+                        : 'text-workspace-muted hover:bg-white hover:text-workspace-ink',
                     )
                   }
                 >
-                  <div className="flex items-center gap-3 truncate">
-                    <span className="text-base" aria-hidden="true">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span
+                      className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10 text-sm"
+                      aria-hidden="true"
+                    >
                       {item.icon}
                     </span>
-                    <span className="truncate">{t(item.labelKey)}</span>
+                    <span>{t(item.labelKey)}</span>
                   </div>
-                  {item.stage && item.stage > 1 && (
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-normal text-slate-400">
-                      S{item.stage}
-                    </span>
-                  )}
                 </NavLink>
               ))}
             </div>
@@ -259,7 +260,7 @@ export function SidebarNav() {
       </nav>
 
       {/* Footer Status & Download App */}
-      <div className="space-y-2 border-t border-slate-200 p-3 text-xs text-slate-500">
+      <div className="space-y-2 border-t border-workspace-line p-3 text-xs text-workspace-muted">
         <DownloadAppActions compact />
         <div className="flex items-center gap-2 px-2 py-1">
           <span
