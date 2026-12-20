@@ -4,13 +4,14 @@
  * Shows loading skeleton matching final geometry.
  */
 
+import type { ReactNode } from 'react';
 import clsx from 'clsx';
 
 export interface MetricCardProps {
   label: string;
   value: string;
   subtitle?: string;
-  icon?: string;
+  icon?: ReactNode;
   loading?: boolean;
   className?: string;
 }
@@ -26,41 +27,40 @@ export function MetricCard({
   if (loading) {
     return (
       <div
-        className={clsx(
-          'workspace-panel min-h-[7.5rem] min-w-0 animate-pulse',
-          className,
-        )}
+        className={clsx('workspace-panel min-h-[7rem] min-w-0 animate-pulse', className)}
         aria-busy="true"
       >
-        <div className="mb-3 h-4 w-24 max-w-full rounded bg-workspace-line" />
-        <div className="mb-2 h-8 w-32 max-w-full rounded bg-workspace-line" />
+        <div className="mb-3 h-3.5 w-24 max-w-full rounded bg-workspace-line" />
+        <div className="mb-2 h-8 w-28 max-w-full rounded bg-workspace-line" />
         {subtitle && <div className="h-3 w-20 max-w-full rounded bg-workspace-canvas" />}
       </div>
     );
   }
 
   return (
-    <div className={clsx('workspace-panel min-h-[7.5rem] min-w-0', className)}>
+    <div className={clsx('workspace-panel min-h-[7rem] min-w-0', className)}>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-workspace-muted">{label}</span>
+        <span className="text-[13px] font-medium text-workspace-muted">{label}</span>
         {icon && (
-          <span className="text-xl" aria-hidden="true">
+          <span className="text-workspace-muted" aria-hidden="true">
             {icon}
           </span>
         )}
       </div>
-      <div className="break-words text-xl font-semibold tabular-nums tracking-tight text-workspace-ink sm:text-2xl">
-        {value}
+      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <div className="break-words text-2xl font-semibold tabular-nums tracking-[-0.03em] text-workspace-ink sm:text-[1.75rem] sm:leading-none">
+          {value}
+        </div>
+        {subtitle && (
+          <p className="inline-flex items-center gap-1.5 text-xs font-medium text-workspace-muted">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 shrink-0 rounded-full bg-workspace-accent"
+            />
+            {subtitle}
+          </p>
+        )}
       </div>
-      {subtitle && (
-        <p className="mt-1 flex items-baseline gap-1.5 text-xs text-workspace-muted">
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 shrink-0 rounded-full bg-workspace-accent"
-          />
-          {subtitle}
-        </p>
-      )}
     </div>
   );
 }

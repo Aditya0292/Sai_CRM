@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useBusiness } from '@/app/providers/BusinessProvider';
 import { MetricCard } from '@/components/ui';
+import { NavIcon } from '@/components/ui/NavIcon';
 import { supabase } from '@/lib/supabase';
 import { isOwner } from '@/lib/permissions';
 import { formatDate } from '@/lib/dates';
@@ -240,10 +241,11 @@ export function DashboardPage() {
             onClick={() => void loadMetrics()}
             className="workspace-button disabled:opacity-50"
           >
-            <span aria-hidden="true">↻</span> {t('dashboard.refresh')}
+            <NavIcon name="refresh" size={14} className="text-workspace-muted" />{' '}
+            {t('dashboard.refresh')}
           </button>
           <Link to="/bills/new" className="workspace-button workspace-button-primary">
-            <span aria-hidden="true">＋</span> {t('bills.createBill')}
+            <NavIcon name="plus" size={15} /> {t('bills.createBill')}
           </Link>
         </div>
       </section>
@@ -329,7 +331,8 @@ export function DashboardPage() {
               </p>
             </div>
             <Link to="/material-alerts" className="workspace-button">
-              {t('dashboard.allFeedAlerts')} <span aria-hidden="true">↗</span>
+              {t('dashboard.allFeedAlerts')}{' '}
+              <NavIcon name="arrow-up-right" size={14} className="text-workspace-muted" />
             </Link>
           </div>
           {alertsError && (
@@ -477,7 +480,8 @@ export function DashboardPage() {
               </ul>
             )}
             <Link to="/reminders" className="workspace-button w-full text-workspace-ink">
-              {t('dashboard.openReminders')} <span aria-hidden="true">↗</span>
+              {t('dashboard.openReminders')}{' '}
+              <NavIcon name="arrow-up-right" size={14} className="text-workspace-muted" />
             </Link>
           </section>
         </div>
@@ -494,7 +498,7 @@ export function DashboardPage() {
               .filter((group) => !group.ownerOnly || userIsOwner)
               .map((group) => (
                 <div key={group.label}>
-                  <h3 className="mb-2 text-sm font-semibold text-workspace-muted">
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.06em] text-workspace-muted">
                     {t(group.label)}
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
@@ -502,7 +506,12 @@ export function DashboardPage() {
                       .filter((link) => !link.ownerOnly || userIsOwner)
                       .map((link) => (
                         <Link key={link.to} to={link.to} className="workspace-button">
-                          {t(link.label)} <span aria-hidden="true">↗</span>
+                          {t(link.label)}{' '}
+                          <NavIcon
+                            name="arrow-up-right"
+                            size={13}
+                            className="text-workspace-muted"
+                          />
                         </Link>
                       ))}
                   </div>

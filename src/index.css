@@ -60,14 +60,23 @@
 
   /* Base typography */
   body {
+    font-family:
+      'Plus Jakarta Sans',
+      'Inter',
+      'Noto Sans Devanagari',
+      system-ui,
+      -apple-system,
+      sans-serif;
+    letter-spacing: -0.011em;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Ensure Marathi text wraps properly without clipping */
+  /* Ensure Marathi text wraps properly without clipping or broken ligatures */
   [lang='mr'],
   .lang-mr {
+    letter-spacing: normal;
     word-break: break-word;
     overflow-wrap: break-word;
     hyphens: auto;
@@ -76,11 +85,11 @@
 
 @layer components {
   .workspace-panel {
-    @apply rounded-[1.25rem] border border-workspace-line bg-white p-4 sm:p-5;
+    @apply rounded-[1.25rem] border border-workspace-line bg-white p-4 shadow-card sm:p-5;
   }
 
   .workspace-title {
-    @apply break-words text-2xl font-semibold leading-tight tracking-tight text-workspace-ink sm:text-3xl;
+    @apply break-words text-2xl font-semibold leading-tight tracking-[-0.025em] text-workspace-ink sm:text-3xl;
   }
 
   .public-workspace {

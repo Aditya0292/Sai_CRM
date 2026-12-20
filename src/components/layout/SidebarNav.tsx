@@ -12,12 +12,13 @@ import { useBusiness } from '@/app/providers/BusinessProvider';
 import { useConnection } from '@/app/providers/ConnectionProvider';
 import { isOwner } from '@/lib/permissions';
 import { DownloadAppActions } from '@/components/ui/DownloadAppActions';
+import { NavIcon, type NavIconName } from '@/components/ui/NavIcon';
 import clsx from 'clsx';
 
 interface NavItem {
   to: string;
   labelKey: string;
-  icon: string;
+  icon: NavIconName;
   stage?: number;
   ownerOnly?: boolean;
   cattleFeedOnly?: boolean;
@@ -44,8 +45,8 @@ export function SidebarNav({
   const sections: NavSection[] = [
     {
       items: [
-        { to: '/', labelKey: 'nav.dashboard', icon: '📊' },
-        { to: '/customers', labelKey: 'nav.customers', icon: '👥', stage: 2 },
+        { to: '/', labelKey: 'nav.dashboard', icon: 'dashboard' },
+        { to: '/customers', labelKey: 'nav.customers', icon: 'customers', stage: 2 },
       ],
     },
     {
@@ -54,28 +55,28 @@ export function SidebarNav({
         {
           to: '/bills',
           labelKey: 'nav.bills',
-          icon: '🧾',
+          icon: 'bills',
           stage: 3,
           cattleFeedOnly: true,
         },
         {
           to: '/payments',
           labelKey: 'nav.payments',
-          icon: '💳',
+          icon: 'payments',
           stage: 3,
           cattleFeedOnly: true,
         },
         {
           to: '/khate-utara',
           labelKey: 'nav.khateUtara',
-          icon: '📑',
+          icon: 'ledger',
           stage: 3,
           cattleFeedOnly: true,
         },
         {
           to: '/products',
           labelKey: 'nav.products',
-          icon: '📦',
+          icon: 'products',
           stage: 3,
           cattleFeedOnly: true,
         },
@@ -83,16 +84,16 @@ export function SidebarNav({
     },
     {
       items: [
-        { to: '/reminders', labelKey: 'nav.reminders', icon: '⏰', stage: 7 },
+        { to: '/reminders', labelKey: 'nav.reminders', icon: 'reminders', stage: 7 },
         {
           to: '/material-alerts',
           labelKey: 'nav.feedAlerts',
-          icon: '🌾',
+          icon: 'feed-alerts',
           stage: 7,
           cattleFeedOnly: true,
         },
-        { to: '/messages', labelKey: 'nav.messages', icon: '💬', stage: 7 },
-        { to: '/campaigns', labelKey: 'nav.campaigns', icon: '📢', stage: 7 },
+        { to: '/messages', labelKey: 'nav.messages', icon: 'messages', stage: 7 },
+        { to: '/campaigns', labelKey: 'nav.campaigns', icon: 'campaigns', stage: 7 },
       ],
     },
     {
@@ -101,7 +102,7 @@ export function SidebarNav({
         {
           to: '/suppliers',
           labelKey: 'nav.suppliers',
-          icon: '🏭',
+          icon: 'suppliers',
           stage: 4,
           ownerOnly: true,
           cattleFeedOnly: true,
@@ -109,7 +110,7 @@ export function SidebarNav({
         {
           to: '/purchase-orders',
           labelKey: 'nav.purchaseOrders',
-          icon: '📦',
+          icon: 'purchase-orders',
           stage: 4,
           ownerOnly: true,
           cattleFeedOnly: true,
@@ -117,7 +118,7 @@ export function SidebarNav({
         {
           to: '/supplier-accounts',
           labelKey: 'nav.supplierAccounts',
-          icon: '💼',
+          icon: 'supplier-accounts',
           stage: 4,
           ownerOnly: true,
           cattleFeedOnly: true,
@@ -125,7 +126,7 @@ export function SidebarNav({
         {
           to: '/purchase-history',
           labelKey: 'nav.purchaseHistory',
-          icon: '📜',
+          icon: 'purchase-history',
           stage: 4,
           ownerOnly: true,
           cattleFeedOnly: true,
@@ -133,7 +134,7 @@ export function SidebarNav({
         {
           to: '/expenses',
           labelKey: 'nav.expenses',
-          icon: '📉',
+          icon: 'expenses',
           stage: 5,
           ownerOnly: true,
           cattleFeedOnly: true,
@@ -141,7 +142,7 @@ export function SidebarNav({
         {
           to: '/profit-dashboard',
           labelKey: 'nav.profitDashboard',
-          icon: '💰',
+          icon: 'profit',
           stage: 5,
           ownerOnly: true,
           cattleFeedOnly: true,
@@ -154,19 +155,24 @@ export function SidebarNav({
         {
           to: '/delivery-trips',
           labelKey: 'nav.deliveryTrips',
-          icon: '🚚',
+          icon: 'delivery-trips',
           cattleFeedOnly: true,
         },
-        { to: '/reports', labelKey: 'nav.reports', icon: '📈', cattleFeedOnly: true },
+        {
+          to: '/reports',
+          labelKey: 'nav.reports',
+          icon: 'reports',
+          cattleFeedOnly: true,
+        },
       ],
     },
     {
       titleKey: 'nav.settings',
       items: [
-        { to: '/staff', labelKey: 'nav.staff', icon: '👤', ownerOnly: true },
-        { to: '/backups', labelKey: 'nav.backups', icon: '💾', ownerOnly: true },
-        { to: '/audit', labelKey: 'nav.audit', icon: '🛡️', ownerOnly: true },
-        { to: '/settings', labelKey: 'nav.settings', icon: '⚙️' },
+        { to: '/staff', labelKey: 'nav.staff', icon: 'staff', ownerOnly: true },
+        { to: '/backups', labelKey: 'nav.backups', icon: 'backups', ownerOnly: true },
+        { to: '/audit', labelKey: 'nav.audit', icon: 'audit', ownerOnly: true },
+        { to: '/settings', labelKey: 'nav.settings', icon: 'settings' },
       ],
     },
   ];
@@ -223,7 +229,7 @@ export function SidebarNav({
           return (
             <div key={idx} className="space-y-1">
               {section.titleKey && (
-                <div className="px-3 text-xs font-medium text-workspace-muted">
+                <div className="text-workspace-muted/80 px-3 text-[11px] font-semibold uppercase tracking-[0.06em]">
                   {t(section.titleKey)}
                 </div>
               )}
@@ -235,23 +241,28 @@ export function SidebarNav({
                   onClick={onNavigate}
                   className={({ isActive }) =>
                     clsx(
-                      'flex min-h-touch items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition-colors',
+                      'flex min-h-touch items-center gap-2 rounded-full px-3 py-2 text-[13.5px] font-medium transition-colors',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
                       isActive
-                        ? 'bg-workspace-dark font-semibold text-white'
-                        : 'text-workspace-muted hover:bg-white hover:text-workspace-ink',
+                        ? 'bg-workspace-dark font-semibold text-white shadow-sm'
+                        : 'text-workspace-muted hover:bg-white/90 hover:text-workspace-ink',
                     )
                   }
                 >
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span
-                      className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10 text-sm"
-                      aria-hidden="true"
-                    >
-                      {item.icon}
-                    </span>
-                    <span>{t(item.labelKey)}</span>
-                  </div>
+                  {({ isActive }) => (
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className={clsx(
+                          'grid h-6 w-6 shrink-0 place-items-center',
+                          isActive ? 'text-workspace-onDark' : 'text-workspace-muted',
+                        )}
+                        aria-hidden="true"
+                      >
+                        <NavIcon name={item.icon} size={16} />
+                      </span>
+                      <span className="truncate">{t(item.labelKey)}</span>
+                    </div>
+                  )}
                 </NavLink>
               ))}
             </div>

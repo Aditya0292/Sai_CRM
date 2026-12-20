@@ -44,7 +44,16 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: [
+          '"Plus Jakarta Sans"',
+          'Inter',
+          '"Noto Sans Devanagari"',
+          'system-ui',
+          '-apple-system',
+          'Segoe UI',
+          'Roboto',
+          'sans-serif',
+        ],
       },
       spacing: {
         'sidebar-w': '260px',
@@ -58,10 +67,10 @@ export default {
         card: '12px',
       },
       boxShadow: {
-        card: '0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06)',
+        card: '0 1px 2px 0 rgb(38 33 29 / 0.04), 0 1px 1px -1px rgb(38 33 29 / 0.03)',
         'card-hover':
-          '0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.07)',
-        sidebar: '1px 0 3px 0 rgb(0 0 0 / 0.05)',
+          '0 4px 12px -2px rgb(38 33 29 / 0.06), 0 2px 4px -2px rgb(38 33 29 / 0.04)',
+        sidebar: '1px 0 3px 0 rgb(38 33 29 / 0.04)',
       },
       screens: {
         xs: '360px',
