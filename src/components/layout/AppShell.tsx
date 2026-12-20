@@ -55,7 +55,7 @@ export function AppShell({ children }: AppShellProps) {
         </aside>
       )}
 
-      <div className="mx-auto flex w-full max-w-[1680px] flex-1 items-start">
+      <div className="flex w-full flex-1 items-start">
         {/* Desktop Persistent Sidebar */}
         <SidebarNav />
 
@@ -77,7 +77,7 @@ export function AppShell({ children }: AppShellProps) {
 
           <main
             role="main"
-            className="mx-auto w-full min-w-0 max-w-content flex-1 px-3 pb-8 pt-5 sm:px-5 lg:px-7"
+            className="w-full min-w-0 flex-1 px-4 pb-8 pt-5 sm:px-6 lg:px-8"
           >
             {children}
           </main>

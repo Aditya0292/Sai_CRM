@@ -183,7 +183,7 @@ export function SidebarNav({
         'flex-col text-workspace-ink',
         inDrawer
           ? 'flex max-h-[65dvh]'
-          : 'sticky top-0 z-30 hidden h-dvh w-[12.5rem] shrink-0 border-r border-workspace-line md:flex xl:w-[14rem]',
+          : 'sticky top-0 z-30 hidden h-dvh w-[13.5rem] shrink-0 border-r border-workspace-line md:flex xl:w-[15rem]',
       )}
       aria-label={inDrawer ? t('nav.more') : 'Sidebar Navigation'}
     >
